@@ -16,8 +16,8 @@ jobs:
       matrix:
         python-version: ['3.12', '3.14']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           architecture: 'x64'
@@ -41,7 +41,7 @@ jobs:
               if case.find('failure') is not None or case.find('error') is not None:
                   name = case.get('classname', '') + '.' + case.get('name', '')
                   print('::error title=Windows pytest::' + name.replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'))
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: windows-test-evidence-python-${{ matrix.python-version }}
@@ -50,7 +50,7 @@ jobs:
             desktop-shortcut.json
             smoke-*.json
             smoke-*.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: Order-Flow-2.2.4-Windows-x64-python-${{ matrix.python-version }}
           if-no-files-found: error

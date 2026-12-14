@@ -22,8 +22,8 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
       - name: Install Linux desktop libraries
@@ -65,7 +65,7 @@ jobs:
               report=json.loads(pathlib.Path(f'smoke-{name}.json').read_text(encoding='utf-8'))
               assert report['frozen'] and report['status']=='passed'
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: OrderFlow-${{ runner.os }}-${{ matrix.arch }}
           path: |
@@ -73,7 +73,7 @@ jobs:
             OrderFlow-*.zip
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: checks-${{ runner.os }}-${{ matrix.arch }}
