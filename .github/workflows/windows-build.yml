@@ -22,6 +22,15 @@ jobs:
       - name: Install, test, build and smoke-test both EXEs
         shell: pwsh
         run: ./scripts/build_windows.ps1
+      - name: Show failed tests on the Actions run
+        if: failure() && hashFiles('test-results-windows.xml') != ''
+        shell: python {0}
+        run: |
+          import xml.etree.ElementTree as ET
+          for case in ET.parse('test-results-windows.xml').iter('testcase'):
+              if case.find('failure') is not None or case.find('error') is not None:
+                  name = case.get('classname', '') + '.' + case.get('name', '')
+                  print('::error title=Windows pytest::' + name.replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,7 +42,7 @@ jobs:
             smoke-*.png
       - uses: actions/upload-artifact@v4
         with:
-          name: Order-Flow-2.2.2-Windows-x64-python-${{ matrix.python-version }}
+          name: Order-Flow-2.2.3-Windows-x64-python-${{ matrix.python-version }}
           if-no-files-found: error
           path: |
             dist/Order Flow.exe

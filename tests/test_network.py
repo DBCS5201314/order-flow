@@ -454,10 +454,12 @@ def test_f8_peek_preserves_editor_focus_release_and_escape_never_open_management
     qtbot.keyRelease(editor,Qt.Key_F8)
     assert not w.network_peek.frame.isVisible() and w.network.dialog is None
     # The mouse button is now only a normal management entry point.
-    point=w.menu_bar.actionGeometry(w.network_action).center()
-    qtbot.mousePress(w.menu_bar,Qt.LeftButton,pos=point);qtbot.wait(360)
+    button=w.network_button
+    point=button.rect().center()
+    assert w.childAt(button.mapTo(w,point)) is button
+    qtbot.mousePress(button,Qt.LeftButton,pos=point);qtbot.wait(360)
     assert not w.network_peek.frame.isVisible()
-    qtbot.mouseRelease(w.menu_bar,Qt.LeftButton,pos=point)
+    qtbot.mouseRelease(button,Qt.LeftButton,pos=point)
     assert w.network.dialog is not None and not w.network_peek.frame.isVisible()
     w.network.dialog.close()
 

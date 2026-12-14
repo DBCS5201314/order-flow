@@ -4,7 +4,7 @@ import time
 from app.controllers.session import DocumentSession
 from PySide6.QtCore import Qt, QTimer, QByteArray, QEvent, QThreadPool
 from PySide6.QtGui import QAction, QKeySequence, QFont, QColor, QActionGroup
-from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,QSizePolicy,
+from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,QSizePolicy,QToolButton,
     QGridLayout,QSplitter,QFileDialog,QMessageBox,QApplication,QMenu,QColorDialog,QInputDialog,
     QPlainTextEdit,QLineEdit,QDialog,QDialogButtonBox,QTreeWidget,QTreeWidgetItem,QTabBar)
 from app.controllers.document import Controller
@@ -75,16 +75,30 @@ class MainWindow(QMainWindow):
         bind(self.file_menu,'title','文件')
         self.settings_menu = self.menu_bar.addMenu(tr('设置'))
         bind(self.settings_menu,'title','设置')
-        self.network_action = self.menu_bar.addAction(tr('联机'))
+        self.network_action = QAction(tr('联机'),self)
+        self.network_button = QToolButton()
+        self.network_button.setObjectName('connectButton')
+        self.network_button.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        self.network_button.setDefaultAction(self.network_action)
+        self.network_button.setSizePolicy(QSizePolicy.Fixed,QSizePolicy.Fixed)
         self.network_action.triggered.connect(self.network.show)
         bind(self.network_action,'toolTip','单击管理联机；按住 F8 查看状态，松手收起。')
         from app.widgets.network_info import NetworkPeek
         self.network_peek = NetworkPeek(self)
         self.menu_bar.setMinimumHeight(44)
-        # Equal side columns keep the title centered even when translated
-        # actions need more space. QMenuBar handles overflow with its own menu.
-        self.menu_bar.setSizePolicy(QSizePolicy.Ignored,self.menu_bar.sizePolicy().verticalPolicy())
-        top_row.addWidget(self.menu_bar,0,0)
+        self.menu_bar.setMinimumWidth(1)
+        # Reserve the Connect button separately from QMenuBar's overflow.
+        # Only the menu should shrink when the translated text is wide.
+        controls = QWidget()
+        controls.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        left = QHBoxLayout(controls)
+        left.setContentsMargins(0,0,0,0)
+        left.setSpacing(8)
+        self.menu_bar.setSizePolicy(QSizePolicy.Preferred,QSizePolicy.Preferred)
+        left.addWidget(self.menu_bar)
+        left.addWidget(self.network_button)
+        left.addStretch()
+        top_row.addWidget(controls,0,0)
         self.brand = QLabel()
         bind(self.brand,'text','条理条例')
         self.brand.setAlignment(Qt.AlignCenter)

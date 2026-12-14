@@ -265,6 +265,12 @@ def test_wide_menu_preserves_title_center_and_side_controls(window,qtbot):
         settle(qtbot)
         assert w.brand.isVisible() and w.width()==1000
         assert abs(w.brand.geometry().center().x()-w.top.rect().center().x())<=1
-        assert w.menu_bar.geometry().right()<w.brand.geometry().left()
+        button=w.network_button
+        assert w.menu_bar.geometry().right()<button.geometry().left()
+        assert button.mapTo(w.top,button.rect().topRight()).x()<w.brand.geometry().left()
+        assert w.childAt(button.mapTo(w,button.rect().center())) is button
+        qtbot.mouseClick(button,Qt.LeftButton)
+        assert w.network.dialog is not None and w.network.dialog.isVisible()
+        w.network.dialog.close()
         assert w.brand.geometry().right()<w.info.geometry().left()
         assert w.brand.width()>=w.brand.sizeHint().width()

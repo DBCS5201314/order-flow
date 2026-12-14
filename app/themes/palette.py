@@ -110,6 +110,7 @@ def stylesheet(config):
     QPushButton:hover, QToolButton:hover {{ background:{hover}; border:1px solid {p['button']}; }}
     QPushButton:pressed, QToolButton:pressed {{ background:{p['card']}; }}
     QPushButton:disabled, QToolButton:disabled {{ color:{p['border']}; }}
+    QToolButton#connectButton {{ font-size:14pt; padding:6px 16px; border-radius:7px; }}
     QScrollArea, QTreeWidget {{ background:transparent; border:0; outline:0; }}
     QTreeWidget::item, QTreeWidget::item:selected, QTreeWidget::item:focus {{ border:0; padding:0; background:transparent; outline:0; }}
     QTreeWidget::branch {{ background:transparent; image:none; border-image:none; }}
