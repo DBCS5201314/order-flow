@@ -254,3 +254,17 @@ def test_customizing_one_color_preserves_the_current_dark_palette(window,qtbot,m
         if key!='orders_background': assert current[key]==before[key]
     dialog.reject()
     assert palette(w.config)==before
+
+
+def test_wide_menu_preserves_title_center_and_side_controls(window,qtbot):
+    w=window
+    w.resize(1000,700)
+    w.menu_bar.setStyleSheet('QMenuBar {font-size:26pt;}')
+    for lang in ('en','zh_CN'):
+        w.switch_language(lang,persist=False)
+        settle(qtbot)
+        assert w.brand.isVisible() and w.width()==1000
+        assert abs(w.brand.geometry().center().x()-w.top.rect().center().x())<=1
+        assert w.menu_bar.geometry().right()<w.brand.geometry().left()
+        assert w.brand.geometry().right()<w.info.geometry().left()
+        assert w.brand.width()>=w.brand.sizeHint().width()

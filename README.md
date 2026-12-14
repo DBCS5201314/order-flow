@@ -1,4 +1,4 @@
-# Order Flow 2.2.1
+# Order Flow 2.2.2
 
 [English](README.en.md) · [GPL-3.0-only](LICENSE) · [问题反馈](https://github.com/DBCS5201314/order-flow/issues)
 

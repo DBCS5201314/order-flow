@@ -4,7 +4,7 @@ import time
 from app.controllers.session import DocumentSession
 from PySide6.QtCore import Qt, QTimer, QByteArray, QEvent, QThreadPool
 from PySide6.QtGui import QAction, QKeySequence, QFont, QColor, QActionGroup
-from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,
+from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,QSizePolicy,
     QGridLayout,QSplitter,QFileDialog,QMessageBox,QApplication,QMenu,QColorDialog,QInputDialog,
     QPlainTextEdit,QLineEdit,QDialog,QDialogButtonBox,QTreeWidget,QTreeWidgetItem,QTabBar)
 from app.controllers.document import Controller
@@ -81,7 +81,10 @@ class MainWindow(QMainWindow):
         from app.widgets.network_info import NetworkPeek
         self.network_peek = NetworkPeek(self)
         self.menu_bar.setMinimumHeight(44)
-        top_row.addWidget(self.menu_bar,0,0,Qt.AlignLeft)
+        # Equal side columns keep the title centered even when translated
+        # actions need more space. QMenuBar handles overflow with its own menu.
+        self.menu_bar.setSizePolicy(QSizePolicy.Ignored,self.menu_bar.sizePolicy().verticalPolicy())
+        top_row.addWidget(self.menu_bar,0,0)
         self.brand = QLabel()
         bind(self.brand,'text','条理条例')
         self.brand.setAlignment(Qt.AlignCenter)

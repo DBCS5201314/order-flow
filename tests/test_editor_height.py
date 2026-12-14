@@ -141,9 +141,10 @@ def test_clicking_grip_does_not_disable_auto_height(window,qtbot):
 
 def test_lost_mouse_capture_cancels_drag_and_restores_auto(window,qtbot):
     card=card_with_text(window,qtbot,'short')
-    # Under load, the initial empty two-line height may still be visible.
-    # Start the drag after the short text has reached its one-line layout.
-    qtbot.waitUntil(lambda:card.editor.height()<2*card.editor.fontMetrics().height(),timeout=2000)
+    # Wait for this document and viewport to finish fitting. Font metrics
+    # alone do not include the editor margins or the platform minimum size.
+    qtbot.waitUntil(lambda:not card.height_timer.isActive() and
+                    card._height_signature==card.height_signature(),timeout=2000)
     before=card.editor.height()
     qtbot.mousePress(card.grip,Qt.LeftButton,pos=QPoint(5,5))
     move_grip(card,QPointF(card.grip.mapToGlobal(QPoint(5,5))),200);qtbot.wait(20)

@@ -1,27 +1,27 @@
 {
-  "version": "2.2.1",
+  "version": "2.2.2",
   "project_format": 1,
   "network_protocol": 3,
   "tests_linux_cpython": {
     "3.12": {
-      "tests": 323,
+      "tests": 324,
       "errors": 0,
       "failures": 0,
       "skipped": 0,
-      "seconds": 121.197
+      "seconds": 142.355
     },
     "3.14": {
-      "tests": 323,
+      "tests": 324,
       "errors": 0,
       "failures": 0,
       "skipped": 0,
-      "seconds": 109.045
+      "seconds": 141.297
     }
   },
   "source_gui_smoke": {
     "status": "passed",
     "frozen": false,
-    "version": "2.2.1",
+    "version": "2.2.2",
     "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
     "checks": [
       "native-window",
@@ -44,87 +44,12 @@
       "f8-release-status-peek"
     ]
   },
-  "brand": {
-    "zh_CN": "条理条例",
-    "en": "Order Flow",
-    "initial_language_and_live_switch": true,
-    "existing_settings_preview_cancel_reset_bindings": true,
-    "center_and_held_f8_alignment_manually_checked": true,
-    "document_content_not_translated": true,
-    "windows_application_identity_unchanged": true
-  },
-  "test_stability": {
-    "issue": "The initial 3.14 run captured the temporary empty two-line height before one-line layout completed under load.",
-    "adjustment": "Existing lost mouse capture test waits up to two seconds for one-line layout before starting drag; application resizing logic unchanged.",
-    "focused_312_result": "25 passed in 13.39s"
-  },
-  "approved_icon_assets_unchanged": true,
-  "icon_sha256": {
-    "design/icons/order-flow-master.png": "35cf1c65a4dd7c66ce51dd6ebb77fde3d68a91802d522777bf4015aa2cdc58e9",
-    "assets/icons/order-flow.png": "8a704042ef64aca1217837b489c3ad1dda3f785138d609e8bb300012f3270ade",
-    "assets/icons/order-flow.ico": "cb453a0db9d9d11291d0e354de4f0fb1df64f8401557e82ed1d1c6093ec6499f",
-    "assets/icons/order-flow.svg": "7a080a45774a75326ac8ae832e0ea62ad43709d20fb08b8d084666b9f75f77e6"
+  "regression": {
+    "windows_2.2.1": "321 passed, 2 failed as reported by user",
+    "editor_height": "Wait for actual fit completion, then verify exact restoration on lost capture",
+    "wide_menu": "1000 px window, 26 pt menu, brand center drift before 80 px, after 1 px",
+    "qt_scale_1_5": "8 focused tests passed on Linux offscreen with Python 3.14"
   },
   "windows_exe_built_here": false,
-  "physical_windows_and_multi_computer_LAN_validated_here": false,
-  "distribution": {
-    "type": "compact source",
-    "history_included": false,
-    "packager": "scripts/package_source.py",
-    "evidence_files": [
-      "VALIDATION.json",
-      "test-results.xml"
-    ]
-  },
-  "desktop_preview": {
-    "debian13_x86_64": [
-      {
-        "status": "passed",
-        "frozen": true,
-        "version": "2.2.1",
-        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-        "checks": [
-          "native-window",
-          "unicode-save-reopen",
-          "three-panes",
-          "live-zh-en-switch",
-          "preferences-i18n",
-          "user-content-preserved",
-          "first-run-tutorial",
-          "bilingual-tutorial-resources",
-          "multiple-documents",
-          "tab-switch-data-preserved",
-          "markdown-export",
-          "toml-config-export",
-          "english-first-launch",
-          "reopen-previous-tabs",
-          "offline-tutorial-expand-save-section-stable",
-          "room-guide-en-zh",
-          "reset-connect-translation",
-          "f8-release-status-peek"
-        ]
-      },
-      {
-        "status": "passed",
-        "version": "2.2.1",
-        "frozen": true,
-        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-        "checks": [
-          "pinned-TLS",
-          "password-auth",
-          "three-members",
-          "exclusive-card-locks",
-          "parallel-edits",
-          "server-readonly-permissions",
-          "authenticated-room-chat",
-          "host-save-status",
-          "administrator-structure-in-readonly"
-        ]
-      }
-    ],
-    "native_display_tested": false,
-    "macos_built": false,
-    "workflow": "YAML and Bash syntax checked locally, not run on GitHub",
-    "python314": "previous 2.2.1 application regression, before desktop packaging changes"
-  }
+  "macos_built_here": false
 }
