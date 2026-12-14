@@ -8,6 +8,8 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2022
+    env:
+      PYTHONIOENCODING: utf-8
     timeout-minutes: 30
     strategy:
       fail-fast: false

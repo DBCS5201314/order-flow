@@ -39,7 +39,7 @@ def main():
         print('EXEs passed all checks. Desktop shortcut could not be created; see desktop-shortcut.json if available.')
     else:
         print('Desktop shortcut step completed (respects the saved preference).')
-    print('已生成 dist/Order Flow.exe 和目录式 dist/Order Flow。')
+    print('Built dist/Order Flow.exe and the dist/Order Flow folder.')
 
 
 if __name__ == '__main__':
