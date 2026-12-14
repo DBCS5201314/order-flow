@@ -1,16 +1,55 @@
-# Order Flow 2.2.4
+<p align="center"><img src="assets/icons/order-flow.png" width="76" alt=""></p>
 
-[简体中文](README.md) · [GPL-3.0-only](LICENSE) · [Issues](https://github.com/DBCS5201314/order-flow/issues)
+<h1 align="center">Order Flow · 条理条例</h1>
 
-Order Flow is free to use. Donations are optional and currently unavailable. [DBCS5201314](https://github.com/DBCS5201314) directed the project, tested it and provided feedback. AI generated the project code. [Third-party licenses](THIRD_PARTY_NOTICES.md) apply to the respective components.
+<p align="center">A free, open-source writing app. Outline on the left, draft in the middle, keep notes on the right.<br>
+Work offline without an account. Share one project over your local network when you want to write together.</p>
 
-A Windows three-panel editor for hierarchical orders, text cards and notes. Works offline by default, with multiple document tabs, English/Simplified Chinese, themes, backups/recovery and optional LAN collaboration or read-only sharing.
+**[Download latest](https://github.com/DBCS5201314/order-flow/releases/latest)** · [简体中文](README.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
 
-## Run and build
+![Fog Harbor with The midnight ferry selected, three scene cards in the center, and timeline and research notes on the right.](design/preview/en.png)
 
-The first launch opens an editable English tutorial. Press **F1** to reopen it. Change language under Settings. Rename with a double-click/F2, add with +, right-click + to delete, and use the six-dot grip for dragging. Order dragging stays within siblings. Text wraps automatically; manually shortened editors scroll vertically.
+## Download and run · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
 
-Projects use `.ofd` (UTF-8 TOML internally). Markdown export is for reading/AI; TOML export creates ordinary configurations without changing the project. Neither replaces saving the `.ofd`. Editing time accrues only for the active tab while the application is foreground. Previous tabs reopen by default.
+| Platform | Direct download | Launch |
+| --- | --- | --- |
+| Windows x64 | [EXE](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-2.2.4-Windows-x64.exe) | Run the single file. No Python installation needed. |
+| Linux x86_64 · Beta | [tar.gz](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-Linux-x86_64.tar.gz) | Extract the full folder and run `Order Flow` inside it. |
+| macOS Apple Silicon · Beta | [ZIP](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-macOS-arm64.zip) | For M-series Macs. Unzip and open the app. |
+| macOS Intel · Beta | [ZIP](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-macOS-x86_64.zip) | For Intel Macs. Unzip and open the app. |
+
+The macOS betas lack Apple Developer ID signing and notarization. macOS may block them. See the [platform notes in Chinese](DESKTOP.md).
+
+## Try a scene from Fog Harbor
+
+1. [Download the sample project](https://raw.githubusercontent.com/DBCS5201314/order-flow/main/examples/Fog%20Harbor.ofd) and open it with **Ctrl+O**. The first launch opens an English tutorial. Press **F1** to revisit it or change the language in **Settings**.
+2. Select **The midnight ferry**, add a line to **Dialogue**, then switch to **The last crossing**. The middle panel changes with the scene while the timeline stays in view.
+3. Save your own copy with **Ctrl+Shift+S**. Press **Ctrl+Shift+E** to export Markdown. [Read the sample export](examples/Fog%20Harbor.md).
+
+| Goal | Format |
+| --- | --- |
+| Keep editing | **Ctrl+S** saves an `.ofd` project with its outline, cards and colors in UTF-8 TOML |
+| Share with readers or AI | [Markdown](MARKDOWN_EXPORT.md) keeps headings, text and notes and omits IDs, colors and timers |
+| Generate configuration files | [TOML export](CONFIG_EXPORT.md) detects value types automatically. [See an example](examples/configuration-demo.toml) |
+
+Only `.ofd` files reopen as projects. Exporting leaves unsaved edits unsaved. New projects default to Documents/Order Flow. Settings, backups and recovery files live in local application data.
+
+## Write together on a local network
+
+Open **Connect** to host a collaborative or read-only room. Verify the certificate fingerprint over a trusted channel and send the password separately. Only one project is shared. Other tabs stay private. Hold **F8** for room status.
+
+**The host must press Ctrl+S to save synced changes.** Autosave pauses for shared tabs and disconnected copies. Save a draft before rejoining. Hosts can change roles at any time. Administrators can edit even in read-only rooms. People can work on different cards simultaneously, with one editor per card. [Room guide in Chinese](LAN.md)
+
+<details>
+<summary>Editing tips and shortcuts</summary>
+
+- Double-click a name or press F2 to rename. Click + to add or right-click + to delete. Drag the six-dot grip to reorder siblings.
+- Double-click the height handle to restore automatic sizing. Adjust themes, fonts and layout in Settings.
+- Use Ctrl+N/O/W to create, open or close tabs and Ctrl+Z/Y to undo or redo. Only the active foreground tab counts writing time. Previous tabs reopen by default.
+
+</details>
+
+## Run and build from source
 
 On Windows, install **regular CPython 3.11–3.14 AMD64 x64** and run `scripts/build_windows.cmd`. It creates/checks the virtual environment, installs locked dependencies, runs tests, generates icons, builds both forms, and runs GUI/LAN smoke checks. Free-threaded, 32-bit and ARM64 builds are unsupported.
 
@@ -23,18 +62,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The single Windows EXE GitHub workflow checks Python 3.12/3.14. Current workspace verification is Linux-based; actual Windows desktop behavior still requires Windows validation.
+Create a compact source archive with `python scripts/package_source.py`. [GitHub Actions](https://github.com/DBCS5201314/order-flow/actions) · [Linux & macOS](DESKTOP.md)
 
-## LAN
+[Tutorial](TUTORIAL.md) · [Tabs](TABS.md) · [Architecture](ARCHITECTURE.md) · [Windows checks](WINDOWS_ACCEPTANCE.md) · [Chinese documentation](README.md)
 
-Click Connect to manage a room; hold F8 to view the centered status peek beneath the title and release to dismiss. Five tabs cover creation, joining, members, chat and a connection guide. Only one chosen project is shared; private tabs stay private. Hosts and administrators manage structure and colors. Administrators can also edit in read-only rooms. Card locks apply to everyone. Position navigation, unread changes and session-only chat are available. Below the member list, the host can select a member and grant Administrator, Editor or Viewer access at any time. The list displays effective access under the current room mode.
+## License and credits
 
-Changes synced and Host has saved to disk are separate states. Local autosave is paused for shared tabs and disconnected copies; the host manually saves with Ctrl+S. Private tabs and recovery keep their existing settings. Ending sharing restores the host tab’s autosave preference with a fresh interval. Save a draft copy before manually rejoining after disconnects. Project format is 1 and LAN protocol is 3. See [LAN.md](LAN.md) for details.
-
-## Source distribution
-
-Run `python scripts/package_source.py` to create a compact source archive. It includes current code, tests, build inputs, licenses, guides and latest validation, excluding environments, build outputs and historical evidence. Historical screenshots, logs and retired design workflows have a separate archive.
-
-The approved icon master is `design/icons/order-flow-master.png`. Its exporter preserves the artwork; the SVG embeds PNG rather than tracing new vector shapes. Native projects, tutorials, translations and license notices remain included.
-
-[Chinese documentation](README.md) · [Current status](TASKS.md) · [Validation](reports/README.md) · [Architecture](ARCHITECTURE.md) · [Tutorial](TUTORIAL.md) · [Tabs](TABS.md) · [Markdown](MARKDOWN_EXPORT.md) · [TOML configuration](CONFIG_EXPORT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[GPL-3.0-only](LICENSE) · Order Flow is free to use. Donations are optional and currently unavailable. [DBCS5201314](https://github.com/DBCS5201314) directed the project, tested it and provided feedback. AI generated the project code. [Third-party licenses](THIRD_PARTY_NOTICES.md) apply to the respective components.

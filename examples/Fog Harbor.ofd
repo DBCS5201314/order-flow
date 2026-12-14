@@ -1,0 +1,111 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "97a2fb80-175d-4316-b6b6-1af8428192f7"
+name = "Fog Harbor"
+created_at = 2026-12-14T05:25:22.727193Z
+editing_seconds = 0
+saved_at = 2026-12-14T05:25:22.857091Z
+
+[[orders]]
+id = "007b3861-13d9-4c13-8a91-bb1b616804ff"
+name = "Chapter 1 · Tides"
+expanded = true
+
+[[orders]]
+id = "58f417b8-ed9b-48c3-a756-445d4d3e59ea"
+name = "The midnight ferry"
+expanded = true
+parent_id = "007b3861-13d9-4c13-8a91-bb1b616804ff"
+
+[[orders]]
+id = "d6244de8-90d1-4dc9-8a91-90e10e4dc019"
+name = "The last crossing"
+expanded = true
+parent_id = "007b3861-13d9-4c13-8a91-bb1b616804ff"
+
+[[orders]]
+id = "c2a06804-28b6-40d4-9613-622ccc4de083"
+name = "Lighthouse mail"
+expanded = true
+parent_id = "007b3861-13d9-4c13-8a91-bb1b616804ff"
+
+[[orders]]
+id = "2a0c7b3e-37f1-4e14-8593-1c2d1dc43ade"
+name = "Chapter 2 · Echoes"
+expanded = true
+
+[[orders]]
+id = "10afb00b-51bc-4047-a149-2b6836483635"
+name = "The missing captain"
+expanded = true
+parent_id = "2a0c7b3e-37f1-4e14-8593-1c2d1dc43ade"
+
+[[orders]]
+id = "b4071d7e-8ad4-4eb9-b46b-e1053e71921e"
+name = "North Shore Radio"
+expanded = true
+parent_id = "2a0c7b3e-37f1-4e14-8593-1c2d1dc43ade"
+
+[[orders]]
+id = "697f6f3d-aebc-4046-89f9-74b01c8c1d2d"
+name = "Characters"
+expanded = true
+
+[[orders]]
+id = "b582a1db-9da6-4018-9066-a1a8ebb6f5c4"
+name = "Island map"
+expanded = true
+
+[[text_blocks]]
+id = "ae2437b4-43f7-4ae9-8c5b-c5255aba01ed"
+name = "Chapter outline"
+expanded = true
+order_id = "007b3861-13d9-4c13-8a91-bb1b616804ff"
+content = "A ticket dated tomorrow leads Lin back to a ferry service that ended ten years ago.\n\nSelect The midnight ferry on the left to read the opening scene."
+color = "#5B9ED6"
+
+[[text_blocks]]
+id = "50d0e19a-5887-4ee4-8e19-0d83871a8d74"
+name = "Opening"
+expanded = true
+order_id = "58f417b8-ed9b-48c3-a756-445d4d3e59ea"
+content = "At two in the morning, the ferry bell rang three times.\n\nLin leaned out of the ticket booth. There was no boat, just a green light drifting toward the pier through the fog."
+color = "#5B9ED6"
+
+[[text_blocks]]
+id = "d63cc3d1-d479-4b60-807b-dc332aa56101"
+name = "Dialogue"
+expanded = true
+order_id = "58f417b8-ed9b-48c3-a756-445d4d3e59ea"
+content = "“Is there another boat tonight?”\n“The last one sailed ten years ago.”"
+color = "#509C91"
+
+[[text_blocks]]
+id = "2164fa17-39d0-4662-9365-ef4708a0f469"
+name = "Clue"
+expanded = true
+order_id = "58f417b8-ed9b-48c3-a756-445d4d3e59ea"
+content = "A soaked ticket has appeared on the counter. It’s dated tomorrow."
+color = "#9388C7"
+
+[[notes]]
+id = "24463be5-8dfa-4c34-adab-de5ad5b59f4d"
+name = "Timeline"
+expanded = true
+content = "01:50  Fog rolls in\n02:00  Three bells\n02:10  Ticket found"
+color = "#D59A54"
+
+[[notes]]
+id = "03767b7a-c273-40d6-ad96-fd7f66e4d1ad"
+name = "Research"
+expanded = true
+content = "Which side of a ferry carries the green navigation light?"
+color = "#619CAE"
+
+[[notes]]
+id = "a4654eee-9e24-4009-9bd5-b8bcd832e48c"
+name = "Next chapter"
+expanded = true
+content = "Have the lighthouse keeper recognize the handwriting on the ticket."
+color = "#CE8093"

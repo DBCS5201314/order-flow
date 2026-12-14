@@ -1,0 +1,111 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "ca91a65d-2230-4883-9def-7261fe9e5bcd"
+name = "雾港"
+created_at = 2026-12-14T05:25:21.836588Z
+editing_seconds = 0
+saved_at = 2026-12-14T05:25:22.000588Z
+
+[[orders]]
+id = "3c68d56d-69ab-4708-94cf-d25ac8ff1b31"
+name = "第一章  潮汐"
+expanded = true
+
+[[orders]]
+id = "e18c676a-d479-4d1b-9469-fe0ddd7acd4d"
+name = "凌晨的渡口"
+expanded = true
+parent_id = "3c68d56d-69ab-4708-94cf-d25ac8ff1b31"
+
+[[orders]]
+id = "e00561cc-002f-4c13-a5fa-b9733056f6e0"
+name = "最后一班船"
+expanded = true
+parent_id = "3c68d56d-69ab-4708-94cf-d25ac8ff1b31"
+
+[[orders]]
+id = "bd6b6123-944e-4caa-840b-41226397b326"
+name = "灯塔来信"
+expanded = true
+parent_id = "3c68d56d-69ab-4708-94cf-d25ac8ff1b31"
+
+[[orders]]
+id = "57a26cea-140c-469a-a3e1-f7e62c5a6a99"
+name = "第二章  回声"
+expanded = true
+
+[[orders]]
+id = "cc1e13ca-43c3-43a9-bdee-cb9507189b09"
+name = "失踪的船长"
+expanded = true
+parent_id = "57a26cea-140c-469a-a3e1-f7e62c5a6a99"
+
+[[orders]]
+id = "78c8409d-b940-411e-a58d-a902ed351755"
+name = "北岸电台"
+expanded = true
+parent_id = "57a26cea-140c-469a-a3e1-f7e62c5a6a99"
+
+[[orders]]
+id = "d4f0b162-b0af-468b-bc5a-65ea3b679ccb"
+name = "人物小传"
+expanded = true
+
+[[orders]]
+id = "f96c1597-e0d8-4297-a257-40c9d28a670e"
+name = "海岛地图"
+expanded = true
+
+[[text_blocks]]
+id = "49e25855-9326-479e-832f-5752fa7be029"
+name = "故事线"
+expanded = true
+order_id = "3c68d56d-69ab-4708-94cf-d25ac8ff1b31"
+content = "一张来自明天的船票，把林舟带回了十年前停航的渡口。\n\n在左栏选择「凌晨的渡口」，阅读开场、对话和伏笔。"
+color = "#5B9ED6"
+
+[[text_blocks]]
+id = "3dc4b172-a17a-4281-9180-5025dbf9618f"
+name = "开场"
+expanded = true
+order_id = "e18c676a-d479-4d1b-9469-fe0ddd7acd4d"
+content = "凌晨两点，渡口的钟响了三声。\n\n林舟从值班室探出头。海面上没有船，只有一盏绿灯在雾里慢慢向岸边靠近。"
+color = "#5B9ED6"
+
+[[text_blocks]]
+id = "bcc9695a-5e39-49a0-ac43-b96f9efaa232"
+name = "对话"
+expanded = true
+order_id = "e18c676a-d479-4d1b-9469-fe0ddd7acd4d"
+content = "“今晚还有船吗？”\n“最后一班十年前就停了。”"
+color = "#509C91"
+
+[[text_blocks]]
+id = "7a42709f-a009-486c-b316-48acbcef2bbd"
+name = "伏笔"
+expanded = true
+order_id = "e18c676a-d479-4d1b-9469-fe0ddd7acd4d"
+content = "柜台上多了一张湿透的船票。日期是明天。"
+color = "#9388C7"
+
+[[notes]]
+id = "7f17ae1d-dd65-459e-a552-ffde6e4a57f3"
+name = "时间线"
+expanded = true
+content = "01:50  起雾\n02:00  钟响三声\n02:10  发现船票"
+color = "#D59A54"
+
+[[notes]]
+id = "da7f374e-989a-4f06-b9b4-8af29262edd8"
+name = "待核实"
+expanded = true
+content = "查一下老式渡船夜间航行时，绿灯在哪一侧。"
+color = "#619CAE"
+
+[[notes]]
+id = "ec96b1e6-69ab-4e3a-aca4-d89868c077c6"
+name = "下一章"
+expanded = true
+content = "让灯塔守夜人认出船票上的笔迹。"
+color = "#CE8093"

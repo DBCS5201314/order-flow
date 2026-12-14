@@ -1,33 +1,57 @@
-# Order Flow 2.2.4
+<p align="center"><img src="assets/icons/order-flow.png" width="76" alt=""></p>
 
-[English](README.en.md) · [GPL-3.0-only](LICENSE) · [问题反馈](https://github.com/DBCS5201314/order-flow/issues)
+<h1 align="center">条理条例 · Order Flow</h1>
 
-条理条例免费使用。赞助完全自愿，目前尚未开放收款。项目由 [DBCS5201314](https://github.com/DBCS5201314) 提出需求并参与测试和反馈，代码由 AI 生成。第三方组件沿用[各自的许可证](THIRD_PARTY_NOTICES.md)。
+<p align="center">一款免费开源的三栏写作工具。左边排章节，中间写正文，右边随手记。<br>
+默认离线，无需账号。需要一起写时，可在局域网共享当前项目。</p>
 
-简体中文界面的顶部名称为 **条理条例**，英文界面显示 **Order Flow**，随语言设置即时切换。
+**[下载最新版](https://github.com/DBCS5201314/order-flow/releases/latest)** · [English](README.en.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
 
-默认离线的 Windows 三栏卡片编辑器：条例组织层级，文本卡片保存正文，便签保存独立记录。支持多文件标签页、英语/简体中文、主题设置、备份恢复，以及可选的局域网协作与只读分享。
+![《雾港》写作界面。左侧选择凌晨的渡口，中间分卡片写开场、对话和伏笔，右侧保留时间线与待查资料。](design/preview/zh_CN.png)
 
-Linux 和 Mac 测试版的构建、下载与试用步骤见 [跨平台说明](DESKTOP.md)。
+## 下载与运行 · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
 
-## 使用
+| 平台 | 直接下载 | 如何启动 |
+| --- | --- | --- |
+| Windows x64 | [EXE](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-2.2.4-Windows-x64.exe) | 双击运行，无需安装 Python |
+| Linux x86_64 · Beta | [tar.gz](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-Linux-x86_64.tar.gz) | 解压并保留整个目录，运行其中的 `Order Flow` |
+| macOS Apple Silicon · Beta | [ZIP](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-macOS-arm64.zip) | M 系列芯片，解压后打开应用 |
+| macOS Intel · Beta | [ZIP](https://github.com/DBCS5201314/order-flow/releases/download/v2.2.4/OrderFlow-macOS-x86_64.zip) | Intel 处理器，解压后打开应用 |
 
-- 第一次启动默认英语并打开可编辑教程。按 **F1** 再次打开；内置教程只能另存为练习副本。
+macOS 测试版未经 Apple 开发者签名和公证，系统可能阻止打开。详见[跨平台说明](DESKTOP.md)。
+
+## 用《雾港》试写一个场景
+
+1. [下载示例项目](https://raw.githubusercontent.com/DBCS5201314/order-flow/main/examples/雾港.ofd)，按 **Ctrl+O** 打开。首次启动默认英文，可在 **Settings** 切换到简体中文。按 **F1** 随时重开教程。
+2. 选中左侧的「凌晨的渡口」，给「对话」续写一句，再切换到「最后一班船」。中间会换成新场景的卡片，右边的时间线仍在原处。
+3. 按 **Ctrl+Shift+S** 另存一份自己的项目，再按 **Ctrl+Shift+E** 导出 Markdown。[看看导出效果](examples/雾港.md)。
+
+| 想做什么 | 选择什么格式 |
+| --- | --- |
+| 下次继续编辑 | **Ctrl+S** 保存 `.ofd` 项目，保留层级、卡片和颜色，内部使用 UTF-8 TOML |
+| 给别人或 AI 阅读 | [Markdown](MARKDOWN_EXPORT.md) 保留标题、正文与便签，省去内部 ID、颜色和计时信息 |
+| 生成程序配置 | [TOML 配置](CONFIG_EXPORT.md) 自动识别值类型，[查看示例](examples/configuration-demo.toml) |
+
+只有 `.ofd` 可以作为项目重新打开。导出不会替你保存项目。新项目默认保存在「文档/Order Flow」，配置、备份和恢复记录存放在本机应用数据目录。
+
+## 和同事一起写
+
+点击 **联机**，选择协作编辑或只读分享。通过可信渠道核对证书指纹，另行发送密码。房间只共享一个项目，其他标签页保持私密。按住 **F8** 查看成员状态，松开收起。
+
+**同步后仍需房主按 Ctrl+S 保存。** 联机标签和断线副本暂停自动保存。断线后先另存草稿，再重新加入。房主可随时调整权限，管理员在只读模式下仍可编辑。多人可同时写不同卡片，同一卡片一次只允许一人编辑。[查看权限、聊天和连接指南](LAN.md)
+
+<details>
+<summary>编辑技巧与快捷键</summary>
+
 - 在设置菜单切换语言、主题、字体、三栏布局和保存选项。设置保存在本机，不翻译用户正文。
 - 双击卡片名称或按 F2 重命名；加号添加，右键加号删除；左侧六点手柄拖动排序，条例仅同级拖动。
 - 正文自动换行、按内容撑开；手动缩小时可内部纵向滚动，双击高度手柄恢复自动高度。
 - Ctrl+N/O 新建/打开，Ctrl+S 保存，Ctrl+Shift+S 另存为，Ctrl+W 关闭当前标签，Ctrl+Z/Y 撤销/重做。
 - 编写时长只计算当前标签且应用在前台的时间；默认恢复上次退出时的标签页。
 
-| 文件 | 用途 |
-| --- | --- |
-| `.ofd` | 原生项目，保留层级、布局、颜色等，内部为 UTF-8 TOML |
-| `.md` | 面向阅读和 AI 的精简导出，Ctrl+Shift+E |
-| `.toml` | 配置导出，自动识别值类型，不改变原项目布局 |
+</details>
 
-仅 `.ofd` 可作为项目打开；旧版项目由用户手动改名，不自动迁移普通 TOML。导出不会代替正式保存。默认新文件位于“文档/Order Flow”，配置、备份和恢复数据在 Qt 本地应用数据目录；不要把个人文档长期放在软件安装目录。
-
-## Windows 构建
+## 从源码运行与构建
 
 构建机需要 **普通 CPython 3.11–3.14、Windows AMD64 64 位**，不支持 free-threaded、32 位或 ARM64 构建。EXE 使用者无需安装 Python。
 
@@ -44,24 +68,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-GitHub Actions 的 **Windows EXE** 工作流保留一个，验证 Python 3.12/3.14。详细实机检查见 [WINDOWS_ACCEPTANCE.md](WINDOWS_ACCEPTANCE.md)。当前工作区的自动验证来自 Linux，不能代替 Windows 实机验收。
+生成精简源码包可运行 `python scripts/package_source.py`。 [GitHub Actions](https://github.com/DBCS5201314/order-flow/actions) · [Linux & macOS](DESKTOP.md)
 
-## 联机
+[教程](TUTORIAL.md) · [标签页](TABS.md) · [架构](ARCHITECTURE.md) · [界面约定](DESIGN_UPDATES.md) · [原始需求](SPEC.md) · [Windows 验收](WINDOWS_ACCEPTANCE.md)
 
-单击 **联机 / Connect** 管理房间；按住 F8 查看标题下方居中的状态浮框，松手收起。联机界面含创建、加入、成员、聊天和指南。每个房间只分享一个项目，其他标签私有；房主和管理员可调整结构及颜色，编辑成员按卡片取得名称和正文的编辑权。支持只读分享、成员定位、未读修改和会话内聊天。房主可在成员列表下方选人、选择管理员/编辑/只读并点击“应用权限”；列表显示当前有效权限，进入后也可随时调整。
+## 许可与致谢
 
-“修改已同步”表示房主已收到；“房主已保存到磁盘”才表示正式存档。联机标签（包括断线副本）在本机暂停自动保存，由房主 Ctrl+S 手动确认；私人标签及异常恢复仍按原设置工作。结束共享后恢复原自动保存偏好，从新间隔开始。断线后先保存草稿副本，再手动重新加入。协议版本 3，项目格式版本 1。管理员在只读分享时仍可编辑，但不能管理成员或代替房主保存正式项目；所有人仍遵守卡片锁。2.2.0 的房主和成员必须一起升级。完整操作和边界见 [LAN.md](LAN.md)。
-
-## 开发和交付
-
-- 依赖以 `requirements-lock.txt` 为准；不把 `.venv`、`build` 或 `dist` 放进源码包。
-- 图标来自 `design/icons/order-flow-master.png`；`scripts/make_icon.py` 原子生成 PNG、七种 ICO 尺寸及内嵌 PNG 的 SVG 容器，不重画图稿。
-- 生成精简源码包：`python scripts/package_source.py`。默认只打包当前源码、必要资源/许可、使用文档及最新验证摘要。
-- 历史截图、旧测试日志、旧图标底稿和已完成的设计恢复流程已移入独立历史归档，不随日常源码包重复发送。
-- 当前验证见 [reports/README.md](reports/README.md)，后续状态只更新 [TASKS.md](TASKS.md)，版本结果记入 [CHANGELOG.md](CHANGELOG.md)。
-
-## 文档索引
-
-[English](README.en.md) · [教程](TUTORIAL.md) · [标签页](TABS.md) · [Markdown](MARKDOWN_EXPORT.md) · [TOML 配置](CONFIG_EXPORT.md) · [联机](LAN.md) · [架构](ARCHITECTURE.md) · [界面约定](DESIGN_UPDATES.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
-
-[SPEC.md](SPEC.md) 保留原始需求；当前功能及用户后续约定以现有实现、本说明和工程约定为准。
+[GPL-3.0-only](LICENSE) · 条理条例免费使用。赞助完全自愿，目前尚未开放收款。项目由 [DBCS5201314](https://github.com/DBCS5201314) 提出需求并参与测试和反馈，代码由 AI 生成。第三方组件沿用[各自的许可证](THIRD_PARTY_NOTICES.md)。
