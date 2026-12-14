@@ -1,5 +1,5 @@
 {
-  "version": "2.2.3",
+  "version": "2.2.4",
   "project_format": 1,
   "network_protocol": 3,
   "tests_linux_cpython": {
@@ -8,47 +8,127 @@
       "errors": 0,
       "failures": 0,
       "skipped": 0,
-      "seconds": 122.944
-    },
-    "3.14": {
-      "tests": 324,
-      "errors": 0,
-      "failures": 0,
-      "skipped": 0,
-      "seconds": 121.448
+      "seconds": 131.276
     }
   },
-  "source_gui_smoke": {
-    "status": "passed",
-    "frozen": false,
-    "version": "2.2.3",
-    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-    "checks": [
-      "native-window",
-      "unicode-save-reopen",
-      "three-panes",
-      "live-zh-en-switch",
-      "preferences-i18n",
-      "user-content-preserved",
-      "first-run-tutorial",
-      "bilingual-tutorial-resources",
-      "multiple-documents",
-      "tab-switch-data-preserved",
-      "markdown-export",
-      "toml-config-export",
-      "english-first-launch",
-      "reopen-previous-tabs",
-      "offline-tutorial-expand-save-section-stable",
-      "room-guide-en-zh",
-      "reset-connect-translation",
-      "f8-release-status-peek"
-    ]
+  "linux_smoke": {
+    "after": {
+      "status": "passed",
+      "frozen": false,
+      "version": "2.2.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "checks": [
+        "native-window",
+        "unicode-save-reopen",
+        "three-panes",
+        "live-zh-en-switch",
+        "preferences-i18n",
+        "user-content-preserved",
+        "first-run-tutorial",
+        "bilingual-tutorial-resources",
+        "multiple-documents",
+        "tab-switch-data-preserved",
+        "markdown-export",
+        "toml-config-export",
+        "english-first-launch",
+        "reopen-previous-tabs",
+        "offline-tutorial-expand-save-section-stable",
+        "room-guide-en-zh",
+        "reset-connect-translation",
+        "f8-release-status-peek"
+      ]
+    },
+    "foldergui": {
+      "status": "passed",
+      "frozen": true,
+      "version": "2.2.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "checks": [
+        "native-window",
+        "unicode-save-reopen",
+        "three-panes",
+        "live-zh-en-switch",
+        "preferences-i18n",
+        "user-content-preserved",
+        "first-run-tutorial",
+        "bilingual-tutorial-resources",
+        "multiple-documents",
+        "tab-switch-data-preserved",
+        "markdown-export",
+        "toml-config-export",
+        "english-first-launch",
+        "reopen-previous-tabs",
+        "offline-tutorial-expand-save-section-stable",
+        "room-guide-en-zh",
+        "reset-connect-translation",
+        "f8-release-status-peek"
+      ]
+    },
+    "foldernetwork": {
+      "status": "passed",
+      "version": "2.2.4",
+      "frozen": true,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "checks": [
+        "pinned-TLS",
+        "password-auth",
+        "three-members",
+        "exclusive-card-locks",
+        "parallel-edits",
+        "server-readonly-permissions",
+        "authenticated-room-chat",
+        "host-save-status",
+        "administrator-structure-in-readonly"
+      ]
+    },
+    "singlegui": {
+      "status": "passed",
+      "frozen": true,
+      "version": "2.2.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "checks": [
+        "native-window",
+        "unicode-save-reopen",
+        "three-panes",
+        "live-zh-en-switch",
+        "preferences-i18n",
+        "user-content-preserved",
+        "first-run-tutorial",
+        "bilingual-tutorial-resources",
+        "multiple-documents",
+        "tab-switch-data-preserved",
+        "markdown-export",
+        "toml-config-export",
+        "english-first-launch",
+        "reopen-previous-tabs",
+        "offline-tutorial-expand-save-section-stable",
+        "room-guide-en-zh",
+        "reset-connect-translation",
+        "f8-release-status-peek"
+      ]
+    },
+    "singlenetwork": {
+      "status": "passed",
+      "version": "2.2.4",
+      "frozen": true,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "checks": [
+        "pinned-TLS",
+        "password-auth",
+        "three-members",
+        "exclusive-card-locks",
+        "parallel-edits",
+        "server-readonly-permissions",
+        "authenticated-room-chat",
+        "host-save-status",
+        "administrator-structure-in-readonly"
+      ]
+    }
   },
   "regression": {
-    "windows_2.2.2_python314": "323 passed, one Connect click failure in test_f8_peek_preserves_editor_focus_release_and_escape_never_open_management",
-    "linux_reproduction": "26 pt menu at 1000 px failed to open the dialog before the fix",
-    "qt_scale_1_5": "English and Chinese at widths 800, 1000, 1280. 240 px brand and 26 pt menu. Press for 360 ms and release to open the room dialog. All 6 passed.",
-    "ci": "Annotation script tested against Windows 3.14 JUnit evidence. Windows rerun pending."
+    "windows_2.2.3_python314": "324 passed. Single EXE failed combined tab count / active file path assertion at smoke.py:126. Windows cause not independently confirmed.",
+    "reproduction": "Aliased TMPDIR on Linux reproduced the same assertion with 2.2.3, passed with 2.2.4. Compare file identity and document ID separately from tab count and text.",
+    "runtime": "Linux Python 3.14 source and diagnostic onefile, Python 3.12 onedir. Windows rerun pending."
   },
   "windows_exe_built_here": false,
   "macos_built_here": false

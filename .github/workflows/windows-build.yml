@@ -26,7 +26,15 @@ jobs:
         if: failure() && hashFiles('test-results-windows.xml') != ''
         shell: python {0}
         run: |
+          import json
+          from pathlib import Path
           import xml.etree.ElementTree as ET
+          for report in Path('.').glob('smoke-*.json'):
+              result = json.loads(report.read_text(encoding='utf-8'))
+              if result.get('status') != 'passed':
+                  details = result.get('details', '').strip().splitlines()
+                  reason = details[-1] if details else 'Check the smoke test artifact'
+                  print(f'::error title={report.name}::' + reason.replace('%', '%25'))
           for case in ET.parse('test-results-windows.xml').iter('testcase'):
               if case.find('failure') is not None or case.find('error') is not None:
                   name = case.get('classname', '') + '.' + case.get('name', '')
@@ -42,7 +50,7 @@ jobs:
             smoke-*.png
       - uses: actions/upload-artifact@v4
         with:
-          name: Order-Flow-2.2.3-Windows-x64-python-${{ matrix.python-version }}
+          name: Order-Flow-2.2.4-Windows-x64-python-${{ matrix.python-version }}
           if-no-files-found: error
           path: |
             dist/Order Flow.exe

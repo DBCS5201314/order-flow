@@ -1,6 +1,6 @@
 # 当前维护状态
 
-当前版本 **2.2.3**，项目格式 **1**，局域网协议 **3**。此文件只记录当前状态和后续工作，不追加逐次开发过程。
+当前版本 **2.2.4**，项目格式 **1**，局域网协议 **3**。此文件只记录当前状态和后续工作，不追加逐次开发过程。
 
 ## 已完成
 
@@ -14,8 +14,8 @@
 
 ## 验证与待验证
 
-- 本版 Linux / Python 3.12、3.14 各 324 项全量回归通过，源码 GUI 冒烟通过，中英文顶部居中与按住 F8 对齐已实测；详细结果见 `reports/test-results.xml` 与 `reports/VALIDATION.json`。
-- 2.2.3 在 Linux 下验证源码，未构建 Windows EXE，Mac 及 Ubuntu 云端工作流尚未运行；Windows EXE、真实多电脑 LAN 和桌面交互仍需按 WINDOWS_ACCEPTANCE.md 实测。
+- 本版 Linux / Python 3.12 全量 324 项通过，临时目录别名下 Python 3.14 源码 GUI、单文件和 3.12 目录版 GUI 及联机冒烟通过；详细结果见 `reports/test-results.xml` 与 `reports/VALIDATION.json`。
+- 2.2.4 在 Linux 下验证源码，未构建 Windows EXE，Mac 及 Ubuntu 云端工作流尚未运行；Windows EXE、真实多电脑 LAN 和桌面交互仍需按 WINDOWS_ACCEPTANCE.md 实测。
 - 当前不包含评论、持久聊天记录、局部项目共享、自动重连、主持人迁移、持续跟随或同卡片并行输入。
 - 发布时请同时提供对应版本的源码、构建说明与许可证。
 

@@ -50,7 +50,7 @@ def run(app,report):
             values = tomlkit.parse(configuration.read_text(encoding='utf-8')).unwrap()
             assert values['第一章']['子条例']['port'] == 8080
             assert values['第一章']['子条例']['纯文本'] == data['text_blocks'][0]['content']
-            assert c.data == data and window.store.path == path
+            assert c.data == data and path.samefile(window.store.path)
             assert not c.dirty
             assert window.open_path(path), '窗口重新打开流程失败'
             assert c.data == data
@@ -94,7 +94,7 @@ def run(app,report):
             assert len(window.sessions) == 4, '多文件标签未保留'
             original = next(session for session in window.sessions if session.controller is c)
             window.tabs.setCurrentIndex(window.sessions.index(original))
-            assert window.controller is c and window.store.path == path
+            assert window.controller is c and path.samefile(window.store.path)
             assert c.data['text_blocks'] == data['text_blocks'], '切换标签后正文变化'
             assert not c.dirty
             window.network.show();room_dialog=window.network.dialog
@@ -123,8 +123,14 @@ def run(app,report):
             try:
                 reopened.show()
                 assert reopened.startup(), '上次标签恢复失败'
-                assert len(reopened.sessions) == 4 and reopened.store.path == path
-                assert reopened.controller.data['text_blocks'] == data['text_blocks']
+                # Restoring a workspace resolves paths, including Windows 8.3
+                # aliases. Check file identity separately from the tab count.
+                count = len(reopened.sessions)
+                assert count == 4, f'Expected 4 restored tabs, got {count}'
+                assert reopened.store.path is not None, 'Restored active tab has no project file'
+                assert path.samefile(reopened.store.path), 'Restored active tab points to another file'
+                assert reopened.controller.data['metadata']['document_id'] == data['metadata']['document_id'], 'Restored document ID changed'
+                assert reopened.controller.data['text_blocks'] == data['text_blocks'], 'Restored text blocks changed'
             finally:
                 for session in reopened.sessions:
                     session.controller.saved = deepcopy(session.controller.data)

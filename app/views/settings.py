@@ -125,7 +125,7 @@ class SettingsDialog(QDialog):
                      'Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z　撤销 / 重做','F2　重命名选中卡片','Delete　删除卡片（正文内只删除文字）',
                      'Esc　取消重命名或拖动','Ctrl+C / X / V / A　复制 / 剪切 / 粘贴 / 全选']:
             self.forms['快捷键'].addRow(QLabel(text))
-        about = QLabel('Order Flow 2.2.3\n文件格式版本：1\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
+        about = QLabel('Order Flow 2.2.4\n文件格式版本：1\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
         about.setWordWrap(True)
         self.forms['关于'].addRow(about)
         row = QHBoxLayout()
