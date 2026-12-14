@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+.local-data/
+core
+core.*
+*.zip
+*.tmp
+OrderFlow-Linux-check.spec
+scratch-ui.png
+test-results.xml
+# Current validation is retained; historical generated evidence is archived separately.
+reports/*
+!reports/README.md
+!reports/VALIDATION.json
+!reports/test-results.xml

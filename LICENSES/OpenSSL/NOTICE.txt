@@ -1,0 +1,5 @@
+The cryptography 46.0.3 wheel used for the Linux validation bundles OpenSSL 3.5.4.
+OpenSSL is Copyright (c) The OpenSSL Project Authors.
+https://www.openssl.org/
+Licensed under the Apache License 2.0; see LICENSE.txt.
+The Qt TLS backend varies by platform (for example, Schannel on Windows).

@@ -1,0 +1,54 @@
+name: Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          architecture: 'x64'
+      - name: Install, test, build and smoke-test both EXEs
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-evidence-python-${{ matrix.python-version }}
+          path: |
+            test-results-windows.xml
+            desktop-shortcut.json
+            smoke-*.json
+            smoke-*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Order-Flow-2.2.1-Windows-x64-python-${{ matrix.python-version }}
+          if-no-files-found: error
+          path: |
+            dist/Order Flow.exe
+            dist/Order Flow/**
+            README.md
+            README.en.md
+            DESIGN_UPDATES.md
+            TUTORIAL.md
+            TABS.md
+            MARKDOWN_EXPORT.md
+            CONFIG_EXPORT.md
+            LAN.md
+            assets/tutorials/*.ofd
+            LICENSE
+            THIRD_PARTY_NOTICES.md
+            examples/*.ofd
+            examples/*.toml
+            examples/template.md

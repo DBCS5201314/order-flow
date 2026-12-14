@@ -1,0 +1,249 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "b2fdb3a8-5051-5bb6-92c6-1ef6b8b1e6b7"
+name = "Order Flow Tutorial"
+created_at = 2026-11-26T00:00:00Z
+editing_seconds = 0
+
+[[orders]]
+id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
+name = "01 Welcome"
+expanded = true
+
+[[orders]]
+id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+name = "02 Order Hierarchy"
+expanded = true
+color = "#80E3E6"
+
+[[orders]]
+id = "a6c053b8-2205-55ac-a317-66b8104fc556"
+name = "Child A"
+expanded = false
+parent_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+
+[[orders]]
+id = "9cd31893-dd6e-564e-8d29-4a9ae56d197c"
+name = "Grandchild"
+expanded = true
+parent_id = "a6c053b8-2205-55ac-a317-66b8104fc556"
+color = "#9CE7BA"
+
+[[orders]]
+id = "936911a3-2b8f-5d13-bfd8-2dbae6868cf8"
+name = "Child B"
+expanded = true
+parent_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+
+[[orders]]
+id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
+name = "03 Text Cards"
+expanded = true
+
+[[orders]]
+id = "2b3fbe25-8162-5625-a227-5ae2c1948da0"
+name = "04 Independent Notes"
+expanded = true
+
+[[orders]]
+id = "7e42c72e-3887-524f-9531-45c9605121c0"
+name = "05 Reorder and Move"
+expanded = false
+
+[[orders]]
+id = "2c5fe7f8-b40b-5294-84d9-edad88cb0a0b"
+name = "Practice A"
+expanded = true
+parent_id = "7e42c72e-3887-524f-9531-45c9605121c0"
+color = "#8DCBFF"
+
+[[orders]]
+id = "5b20fcdd-1bd6-54fb-a9c0-6954745f9f43"
+name = "Practice B"
+expanded = true
+parent_id = "7e42c72e-3887-524f-9531-45c9605121c0"
+color = "#9CE7BA"
+
+[[orders]]
+id = "c7e28061-325a-5be7-abba-f68424236f3b"
+name = "Practice C"
+expanded = true
+parent_id = "7e42c72e-3887-524f-9531-45c9605121c0"
+color = "#FFA6B7"
+
+[[orders]]
+id = "07868360-addf-5568-af4d-8a4ff1298d77"
+name = "06 Colors and Language"
+expanded = true
+
+[[orders]]
+id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+name = "07 Save and Recover"
+expanded = true
+
+[[text_blocks]]
+id = "4254b212-5016-5e92-af8b-1543cf40068c"
+order_id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
+name = "Start with Three Panels"
+content = "Welcome! This tutorial is a real Order Flow document. You can edit, drag and save a practice copy.\n\nLeft: Orders organize the hierarchy.\nCenter: Text belongs directly to the selected order.\nRight: Notes belong to the whole document and stay visible when you switch orders.\n\nFollow sections 01–07. The bundled original is protected; Ctrl+S asks where to save your practice copy."
+expanded = true
+color = "#8DCBFF"
+
+[[text_blocks]]
+id = "f19a7c94-952f-5579-82c6-2bb615a5d4c2"
+order_id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
+name = "Try It Now"
+content = "1. Double-click this card title, rename it, and press Enter. Esc cancels.\n2. Add “Hello, Order Flow!” at the end of this text.\n3. Press Ctrl+Z to undo, then Ctrl+Y to redo.\n4. Select “02 Order Hierarchy” on the left."
+expanded = true
+
+[[text_blocks]]
+id = "b1b74c5d-f895-552e-b951-1aa4159ae72a"
+order_id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
+name = "Expand This Tip"
+content = "You have expanded a card! Collapsing hides content without deleting it.\nDrag the ⋯ grip at the lower right up or down to resize an editor. Double-click ⋯ to restore automatic height.\nOpen a fresh tutorial later with File → Open Tutorial or F1."
+expanded = false
+color = "#C5B4FF"
+
+[[text_blocks]]
+id = "b83f3c66-0049-5efb-8042-805c28b47aa0"
+order_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+name = "Parents Have Text Too"
+content = "This text belongs directly to the parent “02 Order Hierarchy”.\n\nTry this:\n• Select Child A to see only its text.\n• Select Child B to see only its text.\n• Return to the parent; these instructions are still here.\n\nParents and children can each have their own text. Only the single arrow on the right expands an order; it is disabled on a leaf."
+expanded = true
+
+[[text_blocks]]
+id = "6138cea4-2230-5e16-904c-70055d974f37"
+order_id = "a6c053b8-2205-55ac-a317-66b8104fc556"
+name = "Text for Child A"
+content = "This is Child A’s own text. Expand A with its right-hand arrow to reveal the grandchild.\n\nPractice: left-click A’s ＋ to create a direct child and rename it.\nThe regular context menu can also add a sibling order."
+expanded = true
+
+[[text_blocks]]
+id = "912a7e49-1937-5e7c-a8fd-69465e280c3f"
+order_id = "9cd31893-dd6e-564e-8d29-4a9ae56d197c"
+name = "Multiple Levels"
+content = "You are at the third level. Orders can be nested further.\nCollapsing an ancestor hides descendants without deleting their text.\nIf the selected descendant becomes hidden, its ancestor is selected instead."
+expanded = true
+
+[[text_blocks]]
+id = "0f6b4a28-9fc9-594e-b233-d2c90b8fa3a5"
+order_id = "936911a3-2b8f-5d13-bfd8-2dbae6868cf8"
+name = "Text for Child B"
+content = "Only B’s text appears here. Text from A, the grandchild and the parent is kept separate.\nSwitch orders freely; your edits are retained."
+expanded = true
+
+[[text_blocks]]
+id = "cf30e55a-0ebe-5d6a-a8a2-07fc2a6096e1"
+order_id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
+name = "Add, Insert and Delete"
+content = "• Center-panel ＋ appends a text card to the selected order.\n• Left-click a card’s ＋ to insert after that card.\n• Right-click its ＋ to delete; it never adds at the same time.\n• Non-empty text requires confirmation. Ctrl+Z restores a deletion.\n• Double-click or F2 renames; hover over an elided title to read it.\n\nPractice: add a card, rename it, write a sentence, delete it, and undo."
+expanded = true
+
+[[text_blocks]]
+id = "be07a3ba-19cf-5c73-b5ce-7bf13fb56db2"
+order_id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
+name = "Plain-text Example"
+content = "Edit this card directly. These characters are kept as plain text:\n\nEnglish 中文 😀\n  Two leading spaces.\nTab:\tNext column\nQuotes: \"hello\"; backslashes: C:\\Notes\\Draft\n\n**Still plain text** <b>No rendering</b>\n\nUse Ctrl+C / X / V / A for Copy, Cut, Paste and Select All."
+expanded = true
+color = "#9CE7BA"
+
+[[text_blocks]]
+id = "9b92e74b-1f8b-5eee-a75e-a1001da0c0a7"
+order_id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
+name = "Height and Scrolling"
+content = "Expand this card with its arrow.\nDrag the lower-right ⋯ grip to resize the editor. Long text scrolls inside.\nDrag the dividers between panels to make room for writing.\nDelete removes only text while an editor has focus."
+expanded = false
+
+[[text_blocks]]
+id = "8b3ded93-6b48-5316-a69e-9cf4e7325e1c"
+order_id = "2b3fbe25-8162-5625-a227-5ae2c1948da0"
+name = "Switch Orders and Watch"
+content = "Look at Checklist and Note Practice on the right.\n\n1. Add a task to Note Practice.\n2. Select any other order.\n3. Check again: notes keep their text, order and expansion state.\n\nNotes belong to this document, not to an order. Separate files do not share notes.\nAdd, delete, rename, expand, color and reorder notes like text cards."
+expanded = true
+
+[[text_blocks]]
+id = "4d18667d-19b5-5324-aa97-b275024e9869"
+order_id = "7e42c72e-3887-524f-9531-45c9605121c0"
+name = "Reorder vs Change Parent"
+content = "Expand this order to reveal Practice A / B / C.\n\nReorder: drag only the tonal six-dot rounded rectangular handle at the middle-left of the header. Move C before A. Orders can only be dragged among siblings.\nChange hierarchy: right-click B and choose Demote to make it a child of the preceding sibling. Promote moves it back out.\nYou can also choose Move to Parent or Move to Root. An order cannot move into itself or a descendant.\n\nEsc cancels a drag; Ctrl+Z undoes a structural change. Double-clicking a title renames rather than expands it."
+expanded = true
+
+[[text_blocks]]
+id = "37a256e5-c337-5e5d-a2a3-8b27447737bd"
+order_id = "2c5fe7f8-b40b-5294-84d9-edad88cb0a0b"
+name = "Text Moves with Its Order"
+content = "This text stays attached to its order when it moves.\nYou can delete this practice order, then Ctrl+Z to restore both order and text."
+expanded = true
+
+[[text_blocks]]
+id = "4f59a110-8be9-553a-9635-1e3aeb4cd3a1"
+order_id = "5b20fcdd-1bd6-54fb-a9c0-6954745f9f43"
+name = "Text Moves with Its Order"
+content = "This text stays attached to its order when it moves.\nYou can delete this practice order, then Ctrl+Z to restore both order and text."
+expanded = true
+
+[[text_blocks]]
+id = "4ce90769-1e98-5c93-a063-06e0a09eb71d"
+order_id = "c7e28061-325a-5be7-abba-f68424236f3b"
+name = "Text Moves with Its Order"
+content = "This text stays attached to its order when it moves.\nYou can delete this practice order, then Ctrl+Z to restore both order and text."
+expanded = true
+
+[[text_blocks]]
+id = "ba772dff-2128-5718-ad00-923a80fa2743"
+order_id = "07868360-addf-5568-af4d-8a4ff1298d77"
+name = "Choose Your Colors"
+content = "Theme: Settings → Preferences → Appearance → Theme.\nTry Ocean Blue, Minimal Light, Midnight, Clear Sky, Mint Garden or Warm Sunshine.\n\nPanels: customize each panel background and accent. The color dialog supports HEX.\nCards: right-click → Card Color. Use a bright preset, a custom color, or Reset Card Color.\n\nThe same page controls fonts and card spacing. Drag the panel dividers to resize columns.\nIndividually colored cards keep their color; Reset Card Color makes them follow the theme.\nGlobal appearance stays in local settings; card colors stay in the document. Cancel restores a preview."
+expanded = true
+color = "#FFC69B"
+
+[[text_blocks]]
+id = "b1b0ea83-4adc-55ca-82ca-d3c4341e4dfa"
+order_id = "07868360-addf-5568-af4d-8a4ff1298d77"
+name = "Switch Chinese / English"
+content = "Settings → Language / 语言 → English / 简体中文. The choice is remembered.\nUI labels change; existing card titles and content are not translated.\n\nFor the Chinese tutorial, switch to 简体中文 and press F1 (or 文件 → 打开使用教程). The tutorial opens in a new tab and your existing practice remains in its own tab."
+expanded = true
+
+[[text_blocks]]
+id = "ab8c3cf6-3f92-5643-b8f5-0bf37ec3d297"
+order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+name = "Save Your Practice Copy"
+content = "Press Ctrl+S: the bundled tutorial asks for Save As. Choose your own location, such as Documents\\Tutorial Practice.ofd. The original stays protected.\n\nFor a regular document, Ctrl+S saves and Ctrl+Shift+S saves a new copy.\nA * beside the filename means unsaved changes.\nBefore Close or Exit, choose Save, Discard or Cancel. A failed save stops the close operation. New and Open keep existing tabs.\n\nFor AI reading, choose File → Export Markdown (Ctrl+Shift+E). It includes hierarchy, titles, text and notes, even when collapsed, and omits internal IDs, colors and times. Export does not replace saving the OFD project with Ctrl+S.\n\n1.1 configuration export: File → Export TOML Configuration…. Order paths become tables, text card titles become keys, and bodies are recognized as TOML values such as integers, booleans or arrays. Ordinary text stays a string. Use double quotes, such as \"8080\", to force a string. Notes use [notes]; conflicting names stop the export with a message. Export does not change the layout or project save state."
+expanded = true
+
+[[text_blocks]]
+id = "144aa0c2-c874-58c1-b129-d856fb6bb9c3"
+order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+name = "Undo, Backup and Recovery"
+content = "Ctrl+Z undoes; Ctrl+Y or Ctrl+Shift+Z redoes. Text and structural changes share one history.\n\nSettings → Preferences → Save controls auto-save, backup and crash recovery.\nAn unsaved tutorial copy is never auto-saved over the original; unsaved edits can enter a separate recovery record.\nRecovery is not a formal save. Use Ctrl+S for important work.\nAutosave is paused locally for shared projects; the host confirms disk saves with Ctrl+S. Private tabs keep their autosave settings.\nHold F8 to view room status beneath the title; release to dismiss.\nOnly the selected tab accumulates editing time. Switching tabs, minimizing or using another app pauses that document. Time is recorded when saving.\nRecent Files reopens a practice copy; Ctrl+W or the tab’s × closes the current document. New and Open keep existing tabs.\nExternal changes produce a conflict prompt rather than a silent overwrite."
+expanded = true
+
+[[text_blocks]]
+id = "d71791a5-667f-5a3c-8956-44b8dc6be654"
+order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+name = "Start Your Own Document"
+content = "Checklist:\n□ Create and rename an order\n□ Add two text cards to one order\n□ Expand, reorder and change hierarchy\n□ Add an independent note and a card color\n□ Save the practice copy and reopen it\n\nChoose File → New (Ctrl+N) to begin your own blank document. F1 always opens a fresh tutorial."
+expanded = true
+color = "#C5B4FF"
+
+[[notes]]
+id = "9314eb16-02b2-568e-a556-2d75f945b9af"
+name = "Checklist"
+content = "□ Read the welcome\n□ Practice hierarchy\n□ Edit two text cards\n□ Try notes and dragging\n□ Choose colors/language\n□ Save a practice copy"
+expanded = true
+color = "#FFE189"
+
+[[notes]]
+id = "b14b4ee8-410d-51da-b2de-cd9b275a22e6"
+name = "Note Practice"
+content = "Write a task here, then select another order.\nI will still be here!"
+expanded = true
+color = "#9CE7BA"
+
+[[notes]]
+id = "648bf041-05f7-59b0-8b8d-3a9e47d7b80d"
+name = "Quick Tips"
+content = "Drag the handle; double-click a title to rename.\nLeft-click ＋ adds; right-click deletes.\nCtrl+S saves; Ctrl+Z undoes.\nF1 opens the tutorial."
+expanded = false
+color = "#8DCBFF"

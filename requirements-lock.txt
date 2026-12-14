@@ -1,0 +1,23 @@
+altgraph==0.17.5
+iniconfig==2.3.1
+packaging==26.4
+pillow==12.0.0
+pluggy==1.7.0
+pyinstaller==6.17.0
+pyinstaller-hooks-contrib==2026.10
+PySide6==6.10.1
+PySide6_Addons==6.10.1
+PySide6_Essentials==6.10.1
+pytest==8.4.2
+pytest-qt==4.5.0
+setuptools==84.2.1
+shiboken6==6.10.1
+tomlkit==0.13.3
+pefile==2023.2.7; sys_platform == "win32"
+pywin32-ctypes==0.2.3; sys_platform == "win32"
+pygments==2.19.2
+typing_extensions==4.16.0
+colorama==0.4.6; sys_platform == "win32"
+cryptography==46.0.3
+cffi==2.0.0
+pycparser==2.23

@@ -1,0 +1,249 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "252b03c5-1b60-5852-af03-0b4e0f927a91"
+name = "Order Flow 使用教程"
+created_at = 2026-11-26T00:00:00Z
+editing_seconds = 0
+
+[[orders]]
+id = "babcaa58-daee-553e-9cee-a97b8943192e"
+name = "01 欢迎使用"
+expanded = true
+
+[[orders]]
+id = "a3d9baec-9bb3-5230-a981-be8ab5c4e0d0"
+name = "02 条例层级"
+expanded = true
+color = "#80E3E6"
+
+[[orders]]
+id = "7edb59a8-e37d-55c6-a0d8-5fdf7e5d477b"
+name = "子条例 A"
+expanded = false
+parent_id = "a3d9baec-9bb3-5230-a981-be8ab5c4e0d0"
+
+[[orders]]
+id = "ed4b6705-6c2c-55da-b46d-7154fb8a90ad"
+name = "孙条例"
+expanded = true
+parent_id = "7edb59a8-e37d-55c6-a0d8-5fdf7e5d477b"
+color = "#9CE7BA"
+
+[[orders]]
+id = "5794f634-e20b-58a9-8559-833ca3e2c601"
+name = "子条例 B"
+expanded = true
+parent_id = "a3d9baec-9bb3-5230-a981-be8ab5c4e0d0"
+
+[[orders]]
+id = "b881de27-314a-5cd2-80e7-5056bb7a0c2c"
+name = "03 文本卡片"
+expanded = true
+
+[[orders]]
+id = "f16c3e7d-fa87-553f-91c3-4f82b6d5f8a4"
+name = "04 独立便签"
+expanded = true
+
+[[orders]]
+id = "bd06fa18-2288-5dac-9cac-c56275ad6563"
+name = "05 拖动与层级"
+expanded = false
+
+[[orders]]
+id = "4c2bff5c-89a6-56eb-bb69-3c40beccf5a1"
+name = "练习 A"
+expanded = true
+parent_id = "bd06fa18-2288-5dac-9cac-c56275ad6563"
+color = "#8DCBFF"
+
+[[orders]]
+id = "a00d4dab-509c-5c85-84e8-e6c2438fa0af"
+name = "练习 B"
+expanded = true
+parent_id = "bd06fa18-2288-5dac-9cac-c56275ad6563"
+color = "#9CE7BA"
+
+[[orders]]
+id = "d30344d9-2647-5fa8-a714-0e3602497a07"
+name = "练习 C"
+expanded = true
+parent_id = "bd06fa18-2288-5dac-9cac-c56275ad6563"
+color = "#FFA6B7"
+
+[[orders]]
+id = "4effe089-d150-5d24-9ea2-36598753eec7"
+name = "06 配色与语言"
+expanded = true
+
+[[orders]]
+id = "7cba642e-903c-520f-bfed-51f9f4e97757"
+name = "07 保存与安全"
+expanded = true
+
+[[text_blocks]]
+id = "06773c9f-76b1-512a-a0e3-2a042e810006"
+order_id = "babcaa58-daee-553e-9cee-a97b8943192e"
+name = "从三栏开始"
+content = "欢迎！这份教程本身就是一个可以编辑、拖动和保存的 Order Flow 文档。\n\n左侧：条例负责组织层级。\n中间：只显示当前条例直接关联的文本。\n右侧：便签属于整个文档，切换条例也不会消失。\n\n按左侧 01 → 07 依次学习。内置教程原件会保留；Ctrl+S 会让你选择练习副本的保存位置。"
+expanded = true
+color = "#8DCBFF"
+
+[[text_blocks]]
+id = "793eb862-2dc2-59f5-bf97-3c35c7b04991"
+order_id = "babcaa58-daee-553e-9cee-a97b8943192e"
+name = "立即试一下"
+content = "1. 双击这个卡片的名称，输入新名称，再按 Enter；Esc 可以取消。\n2. 在这段正文末尾输入“你好，Order Flow！”\n3. Ctrl+Z 撤销输入，Ctrl+Y 重做。\n4. 点击左侧“02 条例层级”，进入下一节。"
+expanded = true
+
+[[text_blocks]]
+id = "ca26e05d-66da-5f55-b840-fb0d0088fd57"
+order_id = "babcaa58-daee-553e-9cee-a97b8943192e"
+name = "展开这个提示"
+content = "你已学会展开卡片！右侧箭头收起时，正文仍完整保留。\n需要更多编辑空间时，拖动卡片右下角的 ⋯ 调整正文高度，上下都可拖动；双击 ⋯ 恢复自动高度。\n以后可通过“文件 → 打开使用教程”或 F1 重新打开一份干净教程。"
+expanded = false
+color = "#C5B4FF"
+
+[[text_blocks]]
+id = "cd3e0186-78d7-5c86-9385-88cba2886c02"
+order_id = "a3d9baec-9bb3-5230-a981-be8ab5c4e0d0"
+name = "父条例也有文本"
+content = "这段文字直接属于“02 条例层级”这个父条例。\n\n操作：\n• 点击下面的“子条例 A”，观察中栏换成 A 的文本。\n• 点击“子条例 B”，观察中栏只显示 B 的文本。\n• 回到父条例，这段说明仍在。父、子条例的正文不会混在一起。\n\n条例卡片右侧只有一个展开箭头；没有子条例时箭头会变淡。"
+expanded = true
+
+[[text_blocks]]
+id = "6f0b04a2-de32-52b0-8d83-c6712fdc00c8"
+order_id = "7edb59a8-e37d-55c6-a0d8-5fdf7e5d477b"
+name = "属于 A 的正文"
+content = "这里是子条例 A 的正文。\n点击 A 右侧箭头，会出现孙条例。\n\n练习：在 A 的加号上按左键，新增一个直接子条例。新建后可立即重命名。\n普通右键菜单还能“添加同级条例”。"
+expanded = true
+
+[[text_blocks]]
+id = "a0ba1d76-63e2-53da-9dca-e9d13a17c877"
+order_id = "ed4b6705-6c2c-55da-b46d-7154fb8a90ad"
+name = "多级结构"
+content = "你已经进入第三层。条例可以继续嵌套。\n收起祖先只会隐藏后代，不会删除后代及正文。\n如果收起当前选中条例的祖先，程序会选中该祖先。"
+expanded = true
+
+[[text_blocks]]
+id = "20282dc9-fe60-561a-802a-20e7e6db357c"
+order_id = "5794f634-e20b-58a9-8559-833ca3e2c601"
+name = "属于 B 的正文"
+content = "这里只有 B 的正文。A、孙条例和父条例的文本都没有混入。\n可以随意切换条例，正在编辑的内容会保留。"
+expanded = true
+
+[[text_blocks]]
+id = "3af7f4b5-3943-5ca2-bd06-f259215a7dcf"
+order_id = "b881de27-314a-5cd2-80e7-5056bb7a0c2c"
+name = "添加、插入、删除"
+content = "• 中栏标题的 ＋：在当前条例末尾添加文本卡片。\n• 文本卡片的 ＋ 左键：在本卡片后插入一张卡片。\n• 卡片的 ＋ 右键：删除本卡片，不会同时添加。\n• 正文非空时会确认删除；误删后 Ctrl+Z 可以恢复。\n• 双击名称或 F2 重命名；名称太长时悬停可看完整名称。\n\n练习：添加一张空卡片，改名、输入一句话、删除，再撤销恢复。"
+expanded = true
+
+[[text_blocks]]
+id = "ef5d13c5-7960-5f49-8f42-179e920c38ed"
+order_id = "b881de27-314a-5cd2-80e7-5056bb7a0c2c"
+name = "纯文本示例"
+content = "这张卡片可直接编辑。下面的字符都应原样保留：\n\n中文 English 😀\n  开头有两个空格。\n制表符：\t下一列\n引号：\"hello\"；反斜杠：C:\\资料\\笔记\n\n**这仍是纯文本** <b>也不会渲染</b>\n\n复制、剪切、粘贴和全选使用 Ctrl+C / X / V / A。"
+expanded = true
+color = "#9CE7BA"
+
+[[text_blocks]]
+id = "6eed0823-937a-547f-a653-25463b2e0046"
+order_id = "b881de27-314a-5cd2-80e7-5056bb7a0c2c"
+name = "高度与滚动"
+content = "用右侧箭头展开这张卡片。\n拖动右下角 ⋯ 调整编辑区高度。长正文会在编辑器内部滚动。\n拖动三栏之间的分隔线，也能为正文腾出空间。\n正文有焦点时 Delete 只删除文字，不会删除卡片。"
+expanded = false
+
+[[text_blocks]]
+id = "000e29b6-e861-5e7b-8798-17e173fb686c"
+order_id = "f16c3e7d-fa87-553f-91c3-4f82b6d5f8a4"
+name = "试着切换条例"
+content = "看看右侧“学习清单”和“便签练习”。\n\n1. 在“便签练习”中输入一项待办。\n2. 切换左侧任意条例。\n3. 回来检查：便签文字、顺序和展开状态仍在。\n\n便签属于当前文档，不属于当前条例。不同文件不共享便签。\n便签的添加、删除、重命名、展开、颜色和拖动规则与文本卡片相同。"
+expanded = true
+
+[[text_blocks]]
+id = "1f50ea7b-4990-5418-9208-961f477c3773"
+order_id = "bd06fa18-2288-5dac-9cac-c56275ad6563"
+name = "排序与改变父级"
+content = "先展开本条例，找到“练习 A / B / C”。\n\n排序：只拖动标题栏中左侧的同色系六点圆角长方形手柄，把练习 C 放到 A 前面。只有同级条例可以这样排序。\n改层级：在练习 B 的普通右键菜单中选“降低层级”，让它成为前一个同级的子条例；再用“提升层级”移回。\n也可“移动到指定父条例”或“移动到根级”。不能移到自身或自己的后代。\n\nEsc 取消拖动，Ctrl+Z 撤销结构操作。双击标题是重命名，不会额外展开条例。"
+expanded = true
+
+[[text_blocks]]
+id = "43eaba45-fc5d-5cb9-bb2b-cc9940354f2e"
+order_id = "4c2bff5c-89a6-56eb-bb69-3c40beccf5a1"
+name = "随条例一起移动"
+content = "移动这个条例后，这段正文仍属于它。\n你可以删除本练习条例，再按 Ctrl+Z 恢复它及其正文。"
+expanded = true
+
+[[text_blocks]]
+id = "e34774f5-7754-5195-8a1e-55584198ff9d"
+order_id = "a00d4dab-509c-5c85-84e8-e6c2438fa0af"
+name = "随条例一起移动"
+content = "移动这个条例后，这段正文仍属于它。\n你可以删除本练习条例，再按 Ctrl+Z 恢复它及其正文。"
+expanded = true
+
+[[text_blocks]]
+id = "5b47d614-5b90-5a68-b086-c3d5ceaab62f"
+order_id = "d30344d9-2647-5fa8-a714-0e3602497a07"
+name = "随条例一起移动"
+content = "移动这个条例后，这段正文仍属于它。\n你可以删除本练习条例，再按 Ctrl+Z 恢复它及其正文。"
+expanded = true
+
+[[text_blocks]]
+id = "6d3efb23-5672-504c-9264-08c4835577d4"
+order_id = "4effe089-d150-5d24-9ea2-36598753eec7"
+name = "调整你喜欢的配色"
+content = "整体主题：设置 → 偏好设置 → 外观 → 主题。\n海洋蓝、极简浅色、深色、晴空、薄荷、暖阳都可预览。\n\n分栏：外观页可单独调整条例栏、文本栏、便签栏的背景与强调色，颜色对话框支持 HEX。\n单卡：普通右键 → 设置颜色。可选明亮预设、自定义，或恢复默认颜色。\n\n同页还能调整字体、字号、卡片间距；三栏之间的分隔线可以拖动。\n已独立设色的卡片保持原色，恢复默认后才跟随全局主题。\n全局主题保存在软件本地；独立卡片颜色随各自文档保存。取消设置可还原预览。"
+expanded = true
+color = "#FFC69B"
+
+[[text_blocks]]
+id = "e4b5d5ce-1694-5f8f-90c2-062f26973b61"
+order_id = "4effe089-d150-5d24-9ea2-36598753eec7"
+name = "切换中英文"
+content = "设置 → 语言 / Language → English / 简体中文。重启后记住选择。\n界面标签会切换，但已有卡片名称和正文不会被翻译。\n\n想阅读英语教程：切换到 English 后，按 F1（或 File → Open Tutorial）重新打开教程。教程会在新标签页打开，原有练习保留在旧标签页。"
+expanded = true
+
+[[text_blocks]]
+id = "47e7872d-18d2-579c-89fc-701927a459da"
+order_id = "7cba642e-903c-520f-bfed-51f9f4e97757"
+name = "保存你的练习副本"
+content = "按 Ctrl+S：这份内置教程会要求“另存为”，请选择自己的位置，例如 文档\\教程练习.ofd。原件不会被覆盖。\n\n普通文档：Ctrl+S 保存；Ctrl+Shift+S 另存为新文件。\n文件名旁的 * 表示有未保存修改。\n关闭或退出前有修改时，会询问保存、不保存或取消；保存失败不会继续关闭。新建和打开会保留原标签页。\n\n交给 AI 阅读：文件 → 导出 Markdown（Ctrl+Shift+E），保留层级、标题、正文和便签，去掉内部 ID、颜色和时间等信息。折叠内容也会导出。导出不代替 OFD 项目保存，未保存修改仍需 Ctrl+S。\n\n1.1 配置导出：文件 → 导出 TOML 配置…。条例层级成为表路径，文本框名称成为键，正文自动识别整数、布尔、数组等 TOML 值；普通文字保留为字符串。数字要强制作为字符串时写双引号，例如 \"8080\"。便签导出到 [notes]；重名或键与表冲突会中止并提示。导出不会改变三栏布局或项目保存状态。"
+expanded = true
+
+[[text_blocks]]
+id = "dec45589-f781-5790-9229-1aa31227f52d"
+order_id = "7cba642e-903c-520f-bfed-51f9f4e97757"
+name = "撤销、备份、恢复"
+content = "Ctrl+Z 撤销，Ctrl+Y 或 Ctrl+Shift+Z 重做；文字和结构操作共用历史。\n\n设置 → 偏好设置 → 保存，可调整自动保存、备份和崩溃恢复。\n未保存到个人路径的教程不会被自动保存覆盖；其未保存修改可以进入独立恢复记录。\n恢复记录不是正式保存。重要内容仍应主动 Ctrl+S。\n联机项目在本机暂停自动保存，由房主手动 Ctrl+S 确认存档；私人标签页仍按原设置保存。\n按住 F8 查看标题下方的联机信息，松手收起。\n只有当前选中的标签页累计编写时长；切换标签页、最小化或切换其他应用时，该文档暂停计时。保存时记录累计时间。\n文件菜单的“最近打开的文件”可重开练习，Ctrl+W 或标签页右侧 × 关闭当前文档。新建、打开文件会保留已有标签页。\n外部程序改动文件后，本软件会提示冲突，不会静默覆盖。"
+expanded = true
+
+[[text_blocks]]
+id = "3dd977f6-0b3b-5656-b9f4-aa5fb92e6769"
+order_id = "7cba642e-903c-520f-bfed-51f9f4e97757"
+name = "现在开始你的文档"
+content = "完成清单：\n□ 创建并重命名条例\n□ 给一个条例添加两张文本卡片\n□ 练习展开、拖动和层级调整\n□ 添加独立便签并设置颜色\n□ 保存练习，关闭后重开核对内容\n\n完成后选 文件 → 新建（Ctrl+N），开始空白文档。以后按 F1 可再次打开干净教程。"
+expanded = true
+color = "#C5B4FF"
+
+[[notes]]
+id = "975e9c56-02f9-5420-817f-e582977d0b92"
+name = "学习清单"
+content = "□ 阅读 01 欢迎使用\n□ 练习条例层级\n□ 编辑两张文本卡片\n□ 试用便签与拖动\n□ 调整颜色与语言\n□ Ctrl+S 保存练习副本"
+expanded = true
+color = "#FFE189"
+
+[[notes]]
+id = "35c2327a-b24f-51ac-8d28-8b7f8ebbbc41"
+name = "便签练习"
+content = "在这里写一条待办，然后切换条例。\n看看我是否还在！"
+expanded = true
+color = "#9CE7BA"
+
+[[notes]]
+id = "b4118ab4-538e-5362-95bf-231cda5df135"
+name = "操作速查"
+content = "六点手柄拖动；标题双击重命名。\n加号左键添加、右键删除。\nCtrl+S 保存；Ctrl+Z 撤销。\nF1 重新打开教程。"
+expanded = false
+color = "#8DCBFF"

@@ -1,0 +1,10 @@
+[project]
+license = "GPL-3.0-only"
+name = "order-flow"
+version = "2.2.1"
+requires-python = ">=3.11,<3.15"
+description = "离线层级卡片编辑器"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+pythonpath = ["."]

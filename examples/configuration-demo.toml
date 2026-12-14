@@ -1,0 +1,9 @@
+[server]
+host = "localhost"
+port = 8080
+allowed_origins = ["https://example.org", "https://example.com"]
+[server.tls]
+enabled = true
+
+[notes]
+description = "Exported separately. Project layout stays unchanged."

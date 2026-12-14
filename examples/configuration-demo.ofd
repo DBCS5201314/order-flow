@@ -1,0 +1,53 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "4db91c88-8cb0-436b-8216-d4ebd17edf5f"
+name = "configuration-demo"
+created_at = 2026-12-10T02:20:41.650194Z
+editing_seconds = 0
+saved_at = 2026-12-10T02:20:41.650374Z
+
+[[orders]]
+id = "085fcfe0-7b19-4cbc-8af1-b88f0f7c6e3a"
+name = "server"
+expanded = true
+
+[[orders]]
+id = "219abd40-10a4-482e-8bd9-a68cab2af70a"
+parent_id = "085fcfe0-7b19-4cbc-8af1-b88f0f7c6e3a"
+name = "tls"
+expanded = true
+
+[[text_blocks]]
+id = "bf532759-1a72-4135-8f58-74c48d49e6ec"
+order_id = "085fcfe0-7b19-4cbc-8af1-b88f0f7c6e3a"
+name = "host"
+content = "localhost"
+expanded = true
+
+[[text_blocks]]
+id = "d23e26ce-1a33-4fdc-b87a-02c995b6ee5e"
+order_id = "085fcfe0-7b19-4cbc-8af1-b88f0f7c6e3a"
+name = "port"
+content = "8080"
+expanded = true
+
+[[text_blocks]]
+id = "27774bf5-e270-404a-ab29-fe7d990b460a"
+order_id = "085fcfe0-7b19-4cbc-8af1-b88f0f7c6e3a"
+name = "allowed_origins"
+content = "[\"https://example.org\", \"https://example.com\"]"
+expanded = true
+
+[[text_blocks]]
+id = "73bf876e-9cc6-40ca-b6ef-872b71127fff"
+order_id = "219abd40-10a4-482e-8bd9-a68cab2af70a"
+name = "enabled"
+content = "true"
+expanded = true
+
+[[notes]]
+id = "608576bf-4aff-4363-9e66-7c4425e14baf"
+name = "description"
+content = "Exported separately. Project layout stays unchanged."
+expanded = true

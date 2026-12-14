@@ -1,0 +1,47 @@
+[metadata]
+format = "order-flow"
+format_version = 1
+document_id = "8c5051ae-632d-4a17-a3dd-1cea1daa99ac"
+name = "template"
+created_at = 2026-11-26T13:14:10.700585Z
+editing_seconds = 0
+saved_at = 2026-11-26T13:14:10.704710Z
+
+[[orders]]
+id = "f2046382-f16b-4608-9212-689d6e74357d"
+name = "第一章 · 项目总则"
+expanded = true
+
+[[orders]]
+id = "985de1c3-4c3c-46d7-a9ae-7628d387c0e4"
+name = "第一条 · 使用说明"
+expanded = true
+parent_id = "f2046382-f16b-4608-9212-689d6e74357d"
+
+[[orders]]
+id = "9f15cc05-4c02-49da-bc81-4122480af86d"
+name = "第二条 · 操作约定"
+expanded = true
+parent_id = "f2046382-f16b-4608-9212-689d6e74357d"
+
+[[text_blocks]]
+id = "e36663f2-85f8-4e20-afab-2661b040b8f2"
+name = "主要内容"
+expanded = true
+order_id = "985de1c3-4c3c-46d7-a9ae-7628d387c0e4"
+content = "Order Flow 将结构与内容分开保存。\n\n在左侧选择条例，在这里编辑属于它的纯文本。\n支持中文、Emoji 😀、空行与原始字符。"
+
+[[text_blocks]]
+id = "3d2c4aec-e0e4-4266-8375-f3c444b3dd31"
+name = "补充说明"
+expanded = true
+order_id = "985de1c3-4c3c-46d7-a9ae-7628d387c0e4"
+content = "拖动标题左侧圆点可在同级排序。\n双击标题重命名。\n加号左键添加，右键删除。"
+color = "#548D85"
+
+[[notes]]
+id = "6c049fd6-7161-499c-b78c-027e3b8bf26f"
+name = "待办事项"
+expanded = true
+content = "□ 补充条例正文\n□ 核对层级顺序\n□ 保存 TOML 文档"
+color = "#B79B57"
