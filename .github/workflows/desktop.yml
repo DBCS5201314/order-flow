@@ -48,15 +48,27 @@ jobs:
           export QT_QPA_PLATFORM=xcb
           xvfb-run -a 'unpacked/Order Flow/Order Flow' --smoke-test "$PWD/smoke-gui.json"
           xvfb-run -a 'unpacked/Order Flow/Order Flow' --network-smoke-test "$PWD/smoke-network.json"
-      - name: Test macOS package
+      - name: Archive and extract macOS app
         if: runner.os == 'macOS'
+        timeout-minutes: 5
         run: |
           ditto -c -k --keepParent 'dist/Order Flow.app' OrderFlow-macOS-${{ matrix.arch }}.zip
           ditto -x -k OrderFlow-macOS-${{ matrix.arch }}.zip unpacked
-          executable='unpacked/Order Flow.app/Contents/MacOS/Order Flow'
-          export QT_QPA_PLATFORM=cocoa
-          "$executable" --smoke-test "$PWD/smoke-gui.json"
-          "$executable" --network-smoke-test "$PWD/smoke-network.json"
+          test -x 'unpacked/Order Flow.app/Contents/MacOS/Order Flow'
+      - name: Test macOS GUI and workspace restore
+        if: runner.os == 'macOS'
+        timeout-minutes: 4
+        env:
+          QT_QPA_PLATFORM: cocoa
+        run: |
+          'unpacked/Order Flow.app/Contents/MacOS/Order Flow' --smoke-test "$PWD/smoke-gui.json"
+      - name: Test macOS loopback collaboration
+        if: runner.os == 'macOS'
+        timeout-minutes: 4
+        env:
+          QT_QPA_PLATFORM: cocoa
+        run: |
+          'unpacked/Order Flow.app/Contents/MacOS/Order Flow' --network-smoke-test "$PWD/smoke-network.json"
       - name: Verify results
         run: |
           python - <<'PY'

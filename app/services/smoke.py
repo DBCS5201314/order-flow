@@ -13,6 +13,9 @@ from app.views.main_window import MainWindow
 def run(app,report):
     report = Path(report).resolve()
     workspace = tempfile.TemporaryDirectory(prefix='order-flow-smoke-')
+    # The test closes the last window and then restores it in the same process.
+    # Only finish the event loop once the smoke report has been written.
+    app.setQuitOnLastWindowClosed(False)
     window = MainWindow(Config(Path(workspace.name)/'config'),recover=False)
     window.show()
     def check():
@@ -118,7 +121,10 @@ def run(app,report):
             for session in window.sessions:
                 session.controller.saved = deepcopy(session.controller.data)
             config_root = window.config.root
-            assert window.close(), '退出未保存标签列表'
+            # Closing via X can wait indefinitely for a first-run tray choice.
+            # Exercise the same explicit Quit command as the File menu.
+            print('Smoke: quit and restore workspace',flush=True)
+            assert window.exit_app(), '退出未保存标签列表'
             reopened = MainWindow(Config(config_root),recover=False)
             try:
                 reopened.show()
@@ -134,7 +140,7 @@ def run(app,report):
             finally:
                 for session in reopened.sessions:
                     session.controller.saved = deepcopy(session.controller.data)
-                reopened.close()
+                reopened.exit_app()
             result = dict(status='passed',frozen=bool(getattr(__import__('sys'),'frozen',False)),
                           version=app.applicationVersion(),platform=__import__('platform').platform(),checks=['native-window','unicode-save-reopen','three-panes','live-zh-en-switch','preferences-i18n','user-content-preserved','first-run-tutorial','bilingual-tutorial-resources','multiple-documents','tab-switch-data-preserved','markdown-export','toml-config-export','english-first-launch','reopen-previous-tabs','offline-tutorial-expand-save-section-stable','room-guide-en-zh','reset-connect-translation','f8-release-status-peek'])
         except Exception:
@@ -144,7 +150,8 @@ def run(app,report):
         report.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         for session in window.sessions:
             session.controller.saved = deepcopy(session.controller.data)
-        window.close()
+        if window.isVisible():
+            window.exit_app()
         workspace.cleanup()
         app.exit(code)
     QTimer.singleShot(250,check)
