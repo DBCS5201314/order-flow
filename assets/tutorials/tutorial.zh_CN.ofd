@@ -277,6 +277,13 @@ content = "1. 按 Ctrl+S，保存为「练习.ofd」。默认目录是「文档/
 expanded = true
 
 [[text_blocks]]
+id = "f9a0ca50-7fc5-5fe2-a15e-48a408d3db45"
+order_id = "7cba642e-903c-520f-bfed-51f9f4e97757"
+name = "文件位置与回收站"
+content = "打开和另存为窗口底部显示完整路径。文件被占用时可以重试。若仍保存失败，不要关闭标签页，用 Ctrl+Shift+S 换个名称或目录另存。\n\n在文件列表中选中未打开的 .ofd，按 Delete 或右键选择「移到回收站」。确认后，项目和全部内置版本会一起移入回收站。文件名输入框内的 Delete 只删除文字。"
+expanded = true
+
+[[text_blocks]]
 id = "dec45589-f781-5790-9229-1aa31227f52d"
 order_id = "7cba642e-903c-520f-bfed-51f9f4e97757"
 name = "关闭标签还是退出软件？"

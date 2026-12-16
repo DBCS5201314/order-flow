@@ -277,6 +277,13 @@ content = "1. Press Ctrl+S and save Practice.ofd in Documents/Order Flow.\n2. Ed
 expanded = true
 
 [[text_blocks]]
+id = "271d07bc-9f93-53b6-a811-d2289bc8202f"
+order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+name = "Locations and trash"
+content = "Check the full path at the bottom of the Open or Save As window. Retry a busy file. If saving still fails, keep the tab open and use Ctrl+Shift+S to save under another name or location.\n\nSelect a closed .ofd in the file list and press Delete or right-click and choose Move to Trash. Confirm to move the project and all its versions together. Delete in the filename field only removes text."
+expanded = true
+
+[[text_blocks]]
 id = "144aa0c2-c874-58c1-b129-d856fb6bb9c3"
 order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
 name = "Close a tab or quit the app?"

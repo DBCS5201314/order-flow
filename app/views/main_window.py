@@ -1,5 +1,5 @@
 from app.services.file_locations import dialog_directory
-from app.views import transfer
+from app.views import transfer, project_files
 from app.storage.container import Locked, MAGIC
 from app.views import local_tools
 from app.views.card_clipboard import CardClipboard
@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QSystemTrayIcon,QStyle,QMainWindow,QWidget,QVBoxL
     QPlainTextEdit,QLineEdit,QDialog,QDialogButtonBox,QTreeWidget,QTreeWidgetItem,QTabBar)
 from app.controllers.document import Controller
 from app.models.document import blank, clone, DocumentError
-from app.storage.toml_store import Store, ConflictError, fingerprint
+from app.storage.toml_store import Store, ConflictError, fingerprint, access_denied
 from app.storage.markdown_export import render_markdown, write_markdown
 from app.storage.config_export import render_config, write_config
 from app.services.config import Config
@@ -944,11 +944,29 @@ class MainWindow(QMainWindow):
         return True
 
     def open_dialog(self):
-        path,_ = QFileDialog.getOpenFileName(self,tr('打开 Order Flow 文档'),str(dialog_directory(self.store.path)),'Order Flow (*.ofd)',options=QFileDialog.DontUseNativeDialog)
-        if path:
-            return self.open_path(path)
+        try:
+            start = dialog_directory(self.store.path)
+        except OSError:
+            start = Path.home()
+        path = project_files.choose(self,tr('打开 Order Flow 文档'),start)
+        return self.open_path(path) if path else False
 
     def open_path(self,path,quiet=False):
+        while True:
+            try:
+                return self._open_path(path,quiet)
+            except OSError as exc:
+                if quiet:return False
+                if not access_denied(exc):
+                    self.error(tr('无法打开文件：{v0}',v0=exc))
+                    return False
+                choice = project_files.access_prompt(self,path,exc,False)
+                if choice=='other':
+                    path = project_files.choose(self,tr('打开 Order Flow 文档'),Path.home())
+                    if not path:return False
+                elif choice!='retry':return False
+
+    def _open_path(self,path,quiet):
         if Path(path).suffix.lower() != '.ofd':
             if not quiet:
                 self.error(tr('请选择 .ofd 项目文件；TOML 配置不能作为项目打开。'))
@@ -970,6 +988,8 @@ class MainWindow(QMainWindow):
                     password,ok=QInputDialog.getText(self,'Order Flow',tr('输入文件密码'),QLineEdit.Password)
                     if not ok:return False
             data = self.perform_io(tr('正在打开并验证文档…'),lambda:candidate.open(path,password))
+        except OSError:
+            raise
         except Exception as exc:
             if not quiet:
                 self.error(tr('无法打开文件：{v0}',v0=exc))
@@ -1019,6 +1039,16 @@ class MainWindow(QMainWindow):
         return True
 
     def save(self,save_as=False,force=False):
+        while True:
+            result = self._save_once(save_as,force)
+            if result=='other':
+                save_as,force = True,False
+            elif result=='retry':
+                force = False
+            else:
+                return result
+
+    def _save_once(self,save_as,force):
         if self.network.guest():
             return self.network.save_copy()
         if not self.controller.active:
@@ -1028,12 +1058,14 @@ class MainWindow(QMainWindow):
         path = None
         if save_as or not self.store.path:
             name = self.store.path.with_suffix('.ofd').name if self.store.path else (tr('教程练习.ofd') if self.tutorial_document else (self.document_label or tr('未命名.ofd')))
+            if save_as and self.store.path:
+                name = Path(name).stem + local_tools.L(' - 副本.ofd',' - Copy.ofd')
             try:
                 suggested = suggested_output(name,self.store.path)
             except OSError as exc:
                 self.error(tr('无法准备默认保存目录：{v0}',v0=exc))
                 return False
-            path,_ = QFileDialog.getSaveFileName(self,tr('另存为') if save_as else tr('保存文档'),str(suggested),'Order Flow (*.ofd)',options=QFileDialog.DontUseNativeDialog)
+            path = project_files.choose(self,tr('另存为') if save_as else tr('保存文档'),suggested,True)
             if not path:
                 return False
             if not Path(path).suffix:
@@ -1068,6 +1100,9 @@ class MainWindow(QMainWindow):
             data = self.perform_io(tr('正在验证并原子保存文档…'),lambda:writer.save(clone(self.controller.data),path,save_as,force,self.safety.backup))
             self.store=writer
         except ConflictError:
+            if path:
+                self.error(local_tools.L('目标文件在保存期间已更改。请检查文件后重新选择。','The destination changed during saving. Check it before choosing again.'))
+                return False
             box = QMessageBox(self)
             box.setWindowTitle(tr('文件外部冲突'))
             box.setText(tr('原文件已被修改、删除或替换。请选择处理方式。'))
@@ -1095,6 +1130,9 @@ class MainWindow(QMainWindow):
                 return self.save(False,True)
             return False
         except Exception as exc:
+            if access_denied(exc):
+                choice = project_files.access_prompt(self,target,exc,True)
+                return False if choice=='cancel' else choice
             self.error(tr('保存失败，内存修改已保留：{v0}',v0=exc))
             return False
         self.tutorial_document = False
@@ -1107,7 +1145,7 @@ class MainWindow(QMainWindow):
         self.network.save_completed(self.session)
         if self.store.legacy_copy:
             self.statusBar().showMessage(local_tools.L('旧格式副本已保留：','Legacy copy saved: ')+str(self.store.legacy_copy),12000)
-        else:self.statusBar().showMessage(tr('已保存'),3000)
+        else:self.statusBar().showMessage(tr('已保存')+'  '+str(self.store.path),5000)
         return True
 
     def export_markdown(self,profile=False,options=None):
@@ -1228,7 +1266,12 @@ class MainWindow(QMainWindow):
                         self.network.save_completed(session)
                         self.safety.clear(session.recovery_key)
                     except Exception as exc:
-                        self.statusBar().showMessage(tr('保存失败，内存修改已保留：{v0}',v0=exc),10000)
+                        if access_denied(exc):
+                            self.statusBar().showMessage(store.path.name+'  '+local_tools.L(
+                                '自动保存受阻，修改仍在内存中。请切到该标签页，按 Ctrl+Shift+S 另存为。',
+                                'Autosave blocked. Edits remain in memory. Switch to this tab and press Ctrl+Shift+S to save as.'),15000)
+                        else:
+                            self.statusBar().showMessage(tr('保存失败，内存修改已保留：{v0}',v0=exc),10000)
             if self.config.get('recovery') and current-session.last_recovery >= self.config.get('recovery_seconds'):
                 session.last_recovery = current
                 if controller.active and controller.dirty:

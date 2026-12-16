@@ -1,10 +1,10 @@
 {
-  "version": "3.0.0rc3",
+  "version": "3.0.0rc4",
   "project_format": 2,
   "network_protocol": 3,
   "tests_linux_cpython": {
     "3.12": {
-      "tests": 418,
+      "tests": 430,
       "errors": 0,
       "failures": 0,
       "skipped": 0
@@ -14,7 +14,7 @@
     "gui": {
       "status": "passed",
       "frozen": true,
-      "version": "3.0.0rc3",
+      "version": "3.0.0rc4",
       "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
       "checks": [
         "native-window",
@@ -39,7 +39,7 @@
     },
     "lan": {
       "status": "passed",
-      "version": "3.0.0rc3",
+      "version": "3.0.0rc4",
       "frozen": true,
       "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
       "checks": [
@@ -55,7 +55,7 @@
       ]
     }
   },
-  "windows": "Not verified for RC 3. Run the Windows EXE workflow on the candidate branch.",
-  "macos": "Not verified for RC 3.",
+  "windows": "Not verified for RC 4. Run the Windows EXE workflow on the candidate branch.",
+  "macos": "Not verified for RC 4.",
   "scope": "Linux x86_64 Qt offscreen. Frozen Linux package, local loopback only. No physical multi-machine or security audit."
 }

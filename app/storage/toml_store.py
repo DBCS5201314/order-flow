@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import os
 import tempfile
+from time import sleep
 from app.storage.container import MAGIC
 from app.storage.container import decode,encode,derive
 import tomlkit
@@ -26,6 +27,31 @@ def fingerprint(path):
         return sha256(Path(path).read_bytes()).hexdigest()
     except FileNotFoundError:
         return None
+
+
+def access_denied(error):
+    return isinstance(error, PermissionError) or getattr(error, 'winerror', None) in (5, 32, 33)
+
+
+def _commit_project(temp, target, baseline, digest):
+    # A scanner or sync client may temporarily prevent an atomic rename on Windows.
+    # Never unlink the destination or fall back to an in-place write.
+    delays = iter((.05, .10, .20, .40, .65))
+    retry = False
+    while True:
+        try:
+            if retry and fingerprint(temp) != digest:
+                raise DocumentError('临时文件校验不一致')
+            if fingerprint(target) != baseline:
+                raise ConflictError('保存前检测到新的外部修改')
+            os.replace(temp, target)
+            return
+        except OSError as error:
+            delay = next(delays, None)
+            if delay is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                raise
+            sleep(delay)
+            retry = True
 
 
 def parse(text):
@@ -156,12 +182,15 @@ class Store:
         target = Path(path) if path else self.path
         if target is None:
             raise DocumentError('请先选择保存路径')
-        if self.path and target.resolve() == self.path.resolve() and not force and fingerprint(target) != self.signature:
+        if target.exists() and target.stat().st_size > MAX_FILE_BYTES:
+            raise DocumentError('文件超过 64 MiB 安全限制')
+        baseline = fingerprint(target)
+        if self.path and target.resolve() == self.path.resolve() and not force and baseline != self.signature:
             raise ConflictError('文件已被外部修改、删除或替换')
         # Never convert or overwrite an unrelated / newer-format TOML, including
         # Save As and a force choice after an external replacement.
         same_target = bool(self.path and target.resolve() == self.path.resolve())
-        if target.exists() and (not same_target or (force and fingerprint(target) != self.signature)):
+        if target.exists() and (not same_target or (force and baseline != self.signature)):
             read(target)
         candidate = clone(data)
         if save_as:
@@ -178,11 +207,11 @@ class Store:
         legacy=packed and legacy_file(target)
         if legacy and self.secret:
             raise DocumentError('请将加密项目另存为新文件 / Save the encrypted project to a new file')
-        previous=fingerprint(target) if legacy else None
+        previous=baseline if legacy else None
         if backup and target.exists():
             backup(target)
         # Check again after serialization / backup to narrow the conflict window.
-        if self.path and target.resolve() == self.path.resolve() and not force and fingerprint(target) != self.signature:
+        if not packed and same_target and not force and fingerprint(target) != self.signature:
             raise ConflictError('保存前检测到新的外部修改')
         if packed:
             fd,tmp=tempfile.mkstemp(prefix='.order-flow-',suffix='.tmp',dir=target.parent)
@@ -193,16 +222,19 @@ class Store:
                     os.fsync(f.fileno())
                 result,verified_syntax,versions,_=decode(Path(tmp).read_bytes(),secret=self.secret)
                 if result!=candidate or versions!=self.history:raise DocumentError('临时文件校验不一致')
-                if same_target and not force and fingerprint(target)!=self.signature:
-                    raise ConflictError('保存前检测到新的外部修改')
                 saved_copy=preserve_legacy(target,previous) if legacy else None
-                if legacy and fingerprint(target)!=previous:raise ConflictError('升级前文件已更改')
-                os.replace(tmp,target)
+                digest = sha256(raw).hexdigest()
+                _commit_project(tmp, target, baseline, digest)
                 self.legacy_copy=saved_copy
-            finally:
-                Path(tmp).unlink(missing_ok=True)
+            except Exception:
+                # Cleanup must not obscure a conflict or the original Windows error.
+                try:
+                    Path(tmp).unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise
         else:
             verified_syntax = atomic_write(target, text, candidate)
         self.path, self.syntax = target, verified_syntax
-        self.signature = sha256(raw).hexdigest()
+        self.signature = digest if packed else sha256(raw).hexdigest()
         return candidate
