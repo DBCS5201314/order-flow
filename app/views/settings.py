@@ -1,6 +1,6 @@
 from app.services.file_locations import dialog_directory
 from copy import deepcopy
-from PySide6.QtCore import Signal, Qt, QTimer, QSignalBlocker
+from PySide6.QtCore import Signal, Qt, QEvent, QTimer, QCoreApplication, QSignalBlocker
 from PySide6.QtGui import QColor, QFont, QPixmap, QIcon
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QTabWidget,QWidget,QFormLayout,
     QComboBox,QSpinBox,QCheckBox,QLineEdit,QPushButton,QDialogButtonBox,QColorDialog,QFontComboBox,
@@ -209,7 +209,7 @@ class SettingsDialog(QDialog):
                 detail=bind(QLabel(),'text',description)
                 detail.setWordWrap(True)
                 shortcuts.addRow(key,detail)
-        about = QLabel('Order Flow 3.0.0rc6\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
+        about = QLabel('Order Flow 3.0.0rc7\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
         about.setWordWrap(True)
         self.forms['关于'].addRow(about)
         url='https://github.com/DBCS5201314/order-flow'
@@ -241,6 +241,24 @@ class SettingsDialog(QDialog):
         self.sync_color_swatches()
         self.sync_default_names()
         retranslate(self)
+
+        # A wheel gesture belongs to the page, even when a field has focus.
+        # Leave the separate popup list alone so it can still scroll normally.
+        for field in self.tabs.findChildren(QComboBox)+self.tabs.findChildren(QSpinBox):
+            field.setFocusPolicy(Qt.StrongFocus)
+            field.installEventFilter(self)
+            if field.lineEdit() is not None:
+                field.lineEdit().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type()==QEvent.Wheel and isinstance(obj,(QComboBox,QSpinBox,QLineEdit)):
+            page = self.tabs.currentWidget()
+            if not page or not page.isAncestorOf(obj):
+                return super().eventFilter(obj,event)
+            QCoreApplication.sendEvent(page.viewport(),event.clone())
+            event.accept()
+            return True
+        return super().eventFilter(obj,event)
 
     def sync_default_names(self):
         for key in ("order_name","text_name","note_name"):

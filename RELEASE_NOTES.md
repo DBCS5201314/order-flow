@@ -1,6 +1,8 @@
-# Order Flow 3.0 RC 6 · 条理条例
+# Order Flow 3.0 RC 7 · 条理条例
 
-**预发布版 · v3.0.0-rc.6**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+**预发布版 · v3.0.0-rc.7**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+
+RC 7 在偏好设置中滚动页面时保留字体、字号、语言等选项的值。展开下拉列表后仍可滚动浏览。
 
 RC 6 在点击文件列表空白处、编辑文件名或切换目录时取消旧选择，防止误操作。
 
@@ -32,6 +34,8 @@ RC 3 修复移动或删除条例时条例栏偶尔跳回顶部的问题。阅读
 ---
 
 ## English · Release candidate
+
+RC 7 lets you scroll over preferences without changing fonts, sizes, language or other values. Open dropdown lists still scroll independently.
 
 RC 6 clears stale file selections on blank clicks, filename edits and folder changes.
 

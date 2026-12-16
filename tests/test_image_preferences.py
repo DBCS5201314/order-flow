@@ -168,3 +168,90 @@ def test_open_full_picture_from_card(win,qtbot,monkeypatch):
     monkeypatch.setattr(ImagePreview,'exec',inspect)
     win.panes['text_blocks'].cards[ident].image_button.click()
     assert seen==[5300,1.0]
+
+
+def _wheel_over(widget,delta=-120):
+    from PySide6.QtCore import QPoint,QPointF
+    from PySide6.QtGui import QWheelEvent
+    from PySide6.QtWidgets import QApplication
+    pos=widget.rect().center()
+    event=QWheelEvent(QPointF(pos),QPointF(widget.mapToGlobal(pos)),QPoint(),QPoint(0,delta),
+                      Qt.NoButton,Qt.NoModifier,Qt.NoScrollPhase,False)
+    QApplication.sendEvent(widget,event)
+
+
+@pytest.mark.parametrize('focused',[False,True])
+def test_preference_wheel_scrolls_without_editing_settings(win,qtbot,focused):
+    from PySide6.QtWidgets import QComboBox,QSpinBox
+    d=SettingsDialog(win)
+    qtbot.addWidget(d)
+    d.resize(740,420)
+    d.show()
+    qtbot.waitUntil(d.isVisible)
+    before=deepcopy(d.config.values)
+    for index in range(d.tabs.count()):
+        d.tabs.setCurrentIndex(index)
+        page=d.tabs.currentWidget()
+        for field in page.findChildren(QComboBox)+page.findChildren(QSpinBox):
+            page.ensureWidgetVisible(field)
+            if focused:field.setFocus()
+            else:d.tabs.tabBar().setFocus()
+            value=field.value if isinstance(field,QSpinBox) else field.currentIndex
+            original=value()
+            for delta in (-120,120):
+                _wheel_over(field,delta)
+                assert value()==original,field.objectName()
+            if field.lineEdit():
+                _wheel_over(field.lineEdit())
+                assert value()==original
+    assert d.config.values==before
+    assert not d.preview_timer.isActive()
+    d.reject()
+
+
+def test_font_settings_wheel_moves_page_and_keyboard_still_edits(win,qtbot):
+    d=SettingsDialog(win)
+    qtbot.addWidget(d)
+    d.resize(740,420)
+    d.show()
+    page=d.tabs.currentWidget()
+    field=d.controls['ui_size'][1]
+    bar=page.verticalScrollBar()
+    qtbot.waitUntil(lambda:bar.maximum()>0)
+    page.ensureWidgetVisible(field)
+    field.setFocus()
+    start=bar.value()
+    original=field.value()
+    _wheel_over(field,120 if start else -120)
+    assert field.value()==original
+    assert bar.value()!=start
+    qtbot.keyClick(field,Qt.Key_Up)
+    assert field.value()==original+1
+    d.reject()
+
+
+def test_open_font_popup_scrolls_independently(win,qtbot):
+    d=SettingsDialog(win)
+    qtbot.addWidget(d)
+    d.resize(740,420)
+    d.show()
+    field=d.controls['ui_font'][1]
+    page=d.tabs.currentWidget()
+    page.ensureWidgetVisible(field)
+    field.setMaxVisibleItems(3)
+    field.showPopup()
+    try:
+        view=field.view()
+        qtbot.waitUntil(view.isVisible)
+        bar=view.verticalScrollBar()
+        start=bar.value()
+        page_pos=page.verticalScrollBar().value()
+        original=field.currentFont().family()
+        _wheel_over(view.viewport(),120 if start else -120)
+        if bar.maximum()>0:
+            assert bar.value()!=start
+        assert page.verticalScrollBar().value()==page_pos
+        assert field.currentFont().family()==original
+    finally:
+        field.hidePopup()
+        d.reject()
