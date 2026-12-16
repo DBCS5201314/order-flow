@@ -280,7 +280,7 @@ expanded = true
 id = "271d07bc-9f93-53b6-a811-d2289bc8202f"
 order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
 name = "Locations and trash"
-content = "Check the full path at the bottom of the Open or Save As window. Retry a busy file. If saving still fails, keep the tab open and use Ctrl+Shift+S to save under another name or location.\n\nSelect a closed .ofd in the file list and press Delete or right-click and choose Move to Trash. Confirm to move the project and all its versions together. Delete in the filename field only removes text."
+content = "Check the full path at the bottom of the Open or Save As window. Retry a busy file. If saving still fails, keep the tab open and use Ctrl+Shift+S to save under another name or location.\n\nSelect a folder or a closed .ofd in the file list and press Delete or right-click and choose Move to Trash. Confirm to move the project and all its versions together. Moving a folder includes every subfolder and hidden file. Delete in the filename field only removes text."
 expanded = true
 
 [[text_blocks]]

@@ -1,6 +1,8 @@
-# Order Flow 3.0 RC 4 · 条理条例
+# Order Flow 3.0 RC 5 · 条理条例
 
-**预发布版 · v3.0.0-rc.4**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+**预发布版 · v3.0.0-rc.5**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+
+RC 5 修复打开和保存窗口的表头与重命名输入框文字下沿被裁切的问题。支持将文件夹移到回收站。
 
 RC 4 更新打开和保存窗口，显示完整路径，支持将未打开的项目移到回收站。Windows 短暂拒绝替换文件时会自动重试。若仍失败，请先另存为。
 
@@ -28,6 +30,8 @@ RC 3 修复移动或删除条例时条例栏偶尔跳回顶部的问题。阅读
 ---
 
 ## English · Release candidate
+
+RC 5 fixes clipped column headings and inline filename editors in the Open and Save dialogs. Folders can now be moved to the trash with confirmation.
 
 RC 4 adds a full path preview, folder shortcuts and a confirmed Move to Trash action for closed projects. Windows file replacement retries transient access errors. Choose Save As if access remains blocked.
 

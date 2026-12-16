@@ -141,3 +141,97 @@ def test_retry_cancel_and_save_as_from_access_prompt(window,tmp_path,monkeypatch
     assert not w.save() and w.controller.dirty and w.store.path==path
     assert w.save() and not w.controller.dirty and w.store.path==new
     assert path.read_bytes()==raw and storage.Store().open(new)['orders'][0]['name']=='unsaved'
+
+
+@pytest.mark.parametrize('size,saving',[(12,False),(20,True)])
+def test_file_header_has_vertical_space_for_font(window,qtbot,tmp_path,size,saving):
+    from PySide6.QtWidgets import QTreeView
+    dialog=QFileDialog(window)
+    qtbot.addWidget(dialog)
+    dialog.setOption(QFileDialog.DontUseNativeDialog)
+    dialog.setAcceptMode(QFileDialog.AcceptSave if saving else QFileDialog.AcceptOpen)
+    dialog.setDirectory(str(tmp_path))
+    dialog.setViewMode(QFileDialog.Detail)
+    window.config.values['ui_size']=size
+    window.apply_theme(rebuild=False)
+    controls=ui.PickerControls(window,saving)
+    dialog.show()
+    controls.attach(dialog)
+    header=dialog.findChild(QTreeView,'treeView').header()
+    qtbot.waitUntil(lambda:header.isVisible() and header.viewport().height()>=header.fontMetrics().height()+8)
+    assert header.viewport().height()==header.height()
+    label=header.model().headerData(0,Qt.Horizontal)
+    assert header.sectionSize(0)>=header.fontMetrics().horizontalAdvance(label)+36
+    dialog.reject()
+
+
+@pytest.mark.parametrize('mode,name',[(QFileDialog.Detail,'treeView'),(QFileDialog.List,'listView')])
+def test_inline_rename_fits_row_and_commits(window,qtbot,tmp_path,mode,name):
+    path=tmp_path/'原名.ofd'
+    path.write_bytes(b'example')
+    window.config.values['ui_size']=16
+    window.apply_theme(rebuild=False)
+    dialog=QFileDialog(window)
+    qtbot.addWidget(dialog)
+    dialog.setOption(QFileDialog.DontUseNativeDialog)
+    dialog.setDirectory(str(tmp_path))
+    dialog.setViewMode(mode)
+    controls=ui.PickerControls(window,False)
+    dialog.show()
+    controls.attach(dialog)
+    view=dialog.findChild(QAbstractItemView,name)
+    qtbot.waitUntil(lambda:view.model().index(str(path)).isValid())
+    index=view.model().index(str(path))
+    view.setCurrentIndex(index)
+    view.edit(index)
+    qtbot.waitUntil(lambda:any(e.isVisible() for e in view.findChildren(QLineEdit)))
+    editor=next(e for e in view.findChildren(QLineEdit) if e.isVisible())
+    qtbot.waitUntil(lambda:editor.height()>=editor.sizeHint().height())
+    assert editor.height()>=editor.fontMetrics().height()+6
+    assert controls.editor.height()>=controls.editor.sizeHint().height()
+    editor.setText('新名称.ofd')
+    qtbot.keyClick(editor,Qt.Key_Return)
+    new=tmp_path/'新名称.ofd'
+    qtbot.waitUntil(new.exists)
+    assert new.read_bytes()==b'example' and not path.exists()
+    dialog.reject()
+
+
+@pytest.mark.parametrize('case',['confirm','cancel','open','changed','unsupported'])
+def test_folder_trash_requires_confirmation_and_protects_open_descendants(window,tmp_path,monkeypatch,case):
+    folder=tmp_path/'项目文件夹'
+    nested=folder/'nested'
+    nested.mkdir(parents=True)
+    extra=nested/'other.txt'
+    extra.write_bytes(b'content')
+    if case=='open':
+        window.store.path=nested/'editing.ofd'
+    moved=[]; prompts=[]; warnings=[]
+    monkeypatch.setattr(QMessageBox,'warning',lambda *args:warnings.append(args))
+    def answer(box):
+        prompts.append(box.text())
+        assert box.informativeText()==str(folder)
+        assert box.buttonRole(box.defaultButton())==QMessageBox.RejectRole
+        if case=='cancel':
+            box.reject()
+            return
+        if case=='changed':
+            folder.rename(tmp_path/'old')
+            folder.mkdir()
+        next(b for b in box.buttons() if box.buttonRole(b)==QMessageBox.DestructiveRole).click()
+    monkeypatch.setattr(QMessageBox,'exec',answer)
+    class FakeFile:
+        def __init__(self,path):self.path=Path(path)
+        @staticmethod
+        def supportsMoveToTrash():return case!='unsupported'
+        def moveToTrash(self):
+            moved.append(self.path)
+            self.path.rename(tmp_path/'trash')
+            return True
+    monkeypatch.setattr(ui,'QFile',FakeFile)
+    assert ui.trash_project(window,window,folder)==(case=='confirm')
+    assert bool(prompts)==(case not in ['open','unsupported'])
+    assert bool(warnings)==(case in ['open','unsupported','changed'])
+    assert moved==([folder] if case=='confirm' else [])
+    expected={'confirm':'trash','changed':'old'}.get(case,folder.name)
+    assert (tmp_path/expected/'nested'/'other.txt').read_bytes()==b'content'

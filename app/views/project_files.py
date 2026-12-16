@@ -1,28 +1,34 @@
 """Project picker controls shared by Open and Save. Exports use separate dialogs."""
+import stat
 from pathlib import Path
 from PySide6.QtCore import QObject, QEvent, Qt, QFile, QDir
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QApplication, QFileDialog, QAbstractItemView, QComboBox,
     QDialogButtonBox, QHeaderView, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QWidget)
 from app.views.local_tools import L
-from app.services.file_locations import documents_location
-from app.services.tutorials import bundled_tutorial_language
+from app.services.file_locations import documents_location, application_directories
+from app.services.tutorials import tutorial_path
 from app.themes.palette import palette, contrast
 
 
 def protected(window, path):
+    if path.is_symlink() or getattr(path.lstat(), 'st_reparse_tag', None) == getattr(stat, 'IO_REPARSE_TAG_MOUNT_POINT', 0xA0000003):
+        return True
     target = path.resolve()
-    return bundled_tutorial_language(target) or any(
-        session.store.path and session.store.path.resolve() == target for session in window.sessions)
+    reserved = [tutorial_path('zh_CN'),tutorial_path('en'),window.config.root,
+                Path.home(),documents_location(),*application_directories()]
+    reserved.extend(s.store.path for s in window.sessions if s.store.path)
+    return (target == target.parent or (target.is_dir() and target.is_mount())
+            or any(p.resolve().is_relative_to(target) for p in reserved))
 
 
 def trash_project(window, parent, path):
     label = L('移到回收站', 'Move to Trash')
     try:
-        if (path.suffix.lower() != '.ofd' or path.is_symlink() or not path.is_file()
-                or protected(window, path)):
-            QMessageBox.warning(parent, label, L('仅可移除未打开的 .ofd 项目，内置教程和链接受保护。',
-                                                 'Select a closed .ofd project. Tutorials and links are protected.'))
+        folder = path.is_dir()
+        if (not folder and (path.suffix.lower() != '.ofd' or not path.is_file())) or protected(window,path):
+            QMessageBox.warning(parent, label, L('无法移除此项。请先关闭其中已打开的项目。程序目录、内置教程、主目录和链接等受保护。',
+                'Cannot remove this item. Close any open projects inside it first. Application folders, tutorials, home directories and links are protected.'))
             return False
         if not QFile.supportsMoveToTrash():
             raise OSError
@@ -30,8 +36,12 @@ def trash_project(window, parent, path):
         box = QMessageBox(parent)
         box.setWindowTitle(label)
         box.setTextFormat(Qt.PlainText)
-        box.setText(L('将此项目和其中的所有版本移到回收站？',
-                      'Move this project and all its versions to the trash?'))
+        if folder:
+            box.setText(L('将整个文件夹移到回收站？包括所有子文件夹和当前列表未显示的文件。',
+                          'Move this entire folder to the trash, including subfolders and files hidden by the current filter?'))
+        else:
+            box.setText(L('将此项目和其中的所有版本移到回收站？',
+                          'Move this project and all its versions to the trash?'))
         box.setInformativeText(str(path))
         confirm = box.addButton(label, QMessageBox.DestructiveRole)
         cancel = box.addButton(L('取消','Cancel'), QMessageBox.RejectRole)
@@ -41,7 +51,7 @@ def trash_project(window, parent, path):
         if box.clickedButton() != confirm:
             return False
         after = path.stat()
-        if (path.is_symlink() or protected(window, path)
+        if (path.is_dir() != folder or protected(window, path)
                 or (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)
                 != (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)):
             raise OSError
@@ -85,6 +95,17 @@ class PickerControls(QObject):
         p = palette(self.window.config)
         dialog.setStyleSheet(f"""
             QFileDialog#projectPicker QAbstractItemView {{border:1px solid {p['border']}; border-radius:6px; padding:3px;}}
+            QTreeView#treeView::item, QListView#listView::item {{
+                min-height:{dialog.fontMetrics().height()+10}px;
+            }}
+            QTreeView#treeView QLineEdit, QListView#listView QLineEdit {{
+                padding:0 3px; border-radius:3px; border:1px solid {p['button']};
+            }}
+            QFileDialog#projectPicker QHeaderView {{border:0; padding:0;}}
+            QFileDialog#projectPicker QHeaderView::section:horizontal {{
+                background:{p['column']}; color:{p['heading']}; padding:4px 6px;
+                border:0; border-bottom:1px solid {p['border']}; border-right:1px solid {p['border']};
+            }}
             QLabel#projectTitle {{font-weight:600; font-size:14pt;}}
             QPushButton#projectPrimary {{background:{p['button']};color:{contrast(p['button'])};padding:6px 16px;}}
             QPushButton#projectPrimary:disabled {{background:{p['border']};color:{p['heading']};}}
@@ -148,11 +169,19 @@ class PickerControls(QObject):
             if not view:continue
             if name=='treeView':
                 head=view.header()
+                # QHeaderView is also an item view. Keep its viewport free of
+                # the file list's frame and reserve space for the current font.
+                metrics=head.fontMetrics()
+                head.setMinimumHeight(metrics.height()+10)
                 head.setStretchLastSection(False)
                 head.setSectionResizeMode(0,QHeaderView.Stretch)
-                view.setColumnWidth(1,100)
+                def label_width(column):
+                    label=view.model().headerData(column,Qt.Horizontal) or ''
+                    return metrics.horizontalAdvance(label)+36
+                head.setMinimumSectionSize(label_width(0)+12)
+                view.setColumnWidth(1,max(100,label_width(1)))
                 view.setColumnHidden(2,True)
-                view.setColumnWidth(3,185)
+                view.setColumnWidth(3,max(185,label_width(3)))
             self.views.append(view)
             view.customContextMenuRequested.disconnect()
             view.customContextMenuRequested.connect(lambda pos,v=view:self.menu(v,pos))
@@ -171,7 +200,7 @@ class PickerControls(QObject):
             rows = view.selectionModel().selectedRows()
             if len(rows)==1 and rows[0].parent()==view.rootIndex():
                 path = Path(view.model().filePath(rows[0]))
-                if path.suffix.lower()=='.ofd' and not view.model().isDir(rows[0]):
+                if path.suffix.lower()=='.ofd' or view.model().isDir(rows[0]):
                     return path
 
     def refresh(self,*args):
@@ -204,9 +233,10 @@ class PickerControls(QObject):
 
     def remove(self):
         path = self.selected()
+        keep_name = self.saving and path and path.is_dir()
         if path and trash_project(self.window,self.dialog,path):
             for view in self.views:view.clearSelection()
-            if self.editor:self.editor.clear()
+            if self.editor and not keep_name:self.editor.clear()
             self.refresh()
 
 
