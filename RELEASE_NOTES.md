@@ -1,6 +1,8 @@
-# Order Flow 3.0 RC 5 · 条理条例
+# Order Flow 3.0 RC 6 · 条理条例
 
-**预发布版 · v3.0.0-rc.5**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+**预发布版 · v3.0.0-rc.6**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+
+RC 6 在点击文件列表空白处、编辑文件名或切换目录时取消旧选择，防止误操作。
 
 RC 5 修复打开和保存窗口的表头与重命名输入框文字下沿被裁切的问题。支持将文件夹移到回收站。
 
@@ -30,6 +32,8 @@ RC 3 修复移动或删除条例时条例栏偶尔跳回顶部的问题。阅读
 ---
 
 ## English · Release candidate
+
+RC 6 clears stale file selections on blank clicks, filename edits and folder changes.
 
 RC 5 fixes clipped column headings and inline filename editors in the Open and Save dialogs. Folders can now be moved to the trash with confirmation.
 

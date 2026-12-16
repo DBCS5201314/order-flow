@@ -73,11 +73,25 @@ class PickerControls(QObject):
         self.saving = saving
         self.dialog = None
         self.views = []
+        self.viewports = {}
+        self.fields = []
+        self.draft_name = ''
 
     def eventFilter(self, obj, event):
         if (self.dialog is None and event.type() == QEvent.Show and
                 isinstance(obj, QFileDialog) and obj.parentWidget() is self.window):
             self.attach(obj)
+        elif event.type() == QEvent.MouseButtonPress and obj in self.viewports:
+            view = self.viewports[obj]
+            if (event.button() in (Qt.LeftButton, Qt.RightButton)
+                    and not view.indexAt(event.position().toPoint()).isValid()):
+                self.clear_rows(reset_name=True)
+        elif event.type() in (QEvent.FocusIn, QEvent.MouseButtonPress) and obj in self.fields:
+            # Editing the name must never leave the previous row armed for Delete.
+            self.clear_rows()
+        elif event.type() == QEvent.FocusOut and obj in self.fields:
+            if event.reason() != Qt.PopupFocusReason:
+                obj.deselect()
         elif event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress) and obj in self.views:
             if event.key() == Qt.Key_Delete:
                 # Claim the key before Qt's internal delete shortcut can run.
@@ -183,15 +197,50 @@ class PickerControls(QObject):
                 view.setColumnHidden(2,True)
                 view.setColumnWidth(3,max(185,label_width(3)))
             self.views.append(view)
+            self.viewports[view.viewport()] = view
             view.customContextMenuRequested.disconnect()
             view.customContextMenuRequested.connect(lambda pos,v=view:self.menu(v,pos))
         if self.views:
             self.views[0].selectionModel().selectionChanged.connect(self.refresh)
-        if self.editor:self.editor.textChanged.connect(self.refresh)
+            self.views[0].model().rootPathChanged.connect(self.directory_changed)
+        self.fields = [self.preview]
+        if self.editor:
+            self.fields.append(self.editor)
+            self.draft_name = self.editor.text()
+            self.editor.textEdited.connect(self.edit_name)
+            self.editor.textChanged.connect(self.name_changed)
         dialog.directoryEntered.connect(self.refresh)
         dialog.currentChanged.connect(self.refresh)
         dialog.resize(min(850,dialog.screen().availableGeometry().width()-30),
                       min(550,dialog.screen().availableGeometry().height()-60))
+        self.refresh()
+
+    def edit_name(self, text):
+        self.draft_name = text
+
+    def name_changed(self, *_):
+        # Qt auto-selects matching rows while typing an existing filename.
+        if self.editor.hasFocus():
+            self.clear_rows()
+        else:
+            self.refresh()
+
+    def directory_changed(self, *_):
+        self.clear_rows(reset_name=True)
+
+    def clear_rows(self, reset_name=False):
+        # Both views share a selection model. clearSelection alone leaves the
+        # current index active, so F2 can still target a seemingly cleared row.
+        if not self.views:
+            return
+        selection = self.views[0].selectionModel()
+        selection.clear()
+        if reset_name and self.editor:
+            self.editor.setText(self.draft_name if self.saving else '')
+            self.editor.deselect()
+            # Setting the name can itself select an item via Qt completion.
+            if selection.hasSelection():
+                selection.clear()
         self.refresh()
 
     def selected(self):
@@ -235,7 +284,7 @@ class PickerControls(QObject):
         path = self.selected()
         keep_name = self.saving and path and path.is_dir()
         if path and trash_project(self.window,self.dialog,path):
-            for view in self.views:view.clearSelection()
+            self.clear_rows()
             if self.editor and not keep_name:self.editor.clear()
             self.refresh()
 

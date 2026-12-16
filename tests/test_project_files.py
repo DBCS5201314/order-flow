@@ -235,3 +235,73 @@ def test_folder_trash_requires_confirmation_and_protects_open_descendants(window
     assert moved==([folder] if case=='confirm' else [])
     expected={'confirm':'trash','changed':'old'}.get(case,folder.name)
     assert (tmp_path/expected/'nested'/'other.txt').read_bytes()==b'content'
+
+
+@pytest.mark.parametrize('mode',[QFileDialog.List,QFileDialog.Detail])
+@pytest.mark.parametrize('saving',[True,False])
+def test_picker_focus_clears_stale_targets(window,qtbot,tmp_path,monkeypatch,mode,saving):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QApplication
+    folder=tmp_path/'source'
+    folder.mkdir()
+    target=folder/'example.ofd'
+    target.touch()
+    sub=tmp_path/'sub'
+    sub.mkdir()
+    dialog=QFileDialog(window)
+    qtbot.addWidget(dialog)
+    dialog.setOption(QFileDialog.DontUseNativeDialog)
+    dialog.setAcceptMode(QFileDialog.AcceptSave if saving else QFileDialog.AcceptOpen)
+    dialog.setFileMode(QFileDialog.AnyFile if saving else QFileDialog.ExistingFile)
+    dialog.setDirectory(str(folder))
+    dialog.setViewMode(mode)
+    controls=ui.PickerControls(window,saving)
+    app=QApplication.instance()
+    calls=[]
+    monkeypatch.setattr(ui,'trash_project',lambda *args:calls.append(args) or False)
+    app.installEventFilter(controls)
+    try:
+        dialog.show()
+        dialog.activateWindow()
+        qtbot.waitUntil(dialog.isActiveWindow)
+        view=next(v for v in controls.views if v.isVisible())
+        qtbot.waitUntil(lambda:view.model().index(str(target)).isValid())
+        edit=controls.editor
+        def click_file():
+            index=view.model().index(str(target))
+            qtbot.waitUntil(lambda:view.visualRect(index).isValid())
+            qtbot.mouseClick(view.viewport(),Qt.LeftButton,pos=view.visualRect(index).center())
+            assert controls.selected()==target and controls.trash.isEnabled()
+        def cleared():
+            assert not view.selectionModel().hasSelection()
+            assert not view.currentIndex().isValid()
+            assert not controls.trash.isEnabled() and controls.selected() is None
+        edit.setFocus()
+        edit.selectAll()
+        qtbot.keyClicks(edit,'draft.ofd')
+        click_file()
+        blank=QPoint(15,view.viewport().height()-10)
+        assert not view.indexAt(blank).isValid()
+        qtbot.mouseClick(view.viewport(),Qt.LeftButton,pos=blank)
+        cleared()
+        assert edit.text()==('draft.ofd' if saving else '')
+        qtbot.keyClick(view,Qt.Key_Delete)
+        assert not calls
+        click_file()
+        qtbot.mouseClick(edit,Qt.LeftButton)
+        cleared()
+        assert edit.text()==target.name
+        edit.selectAll()
+        qtbot.keyClicks(edit,target.name)
+        cleared()
+        assert Path(dialog.selectedFiles()[0])==target
+        edit.selectAll()
+        controls.preview.setFocus()
+        assert not edit.hasSelectedText()
+        click_file()
+        dialog.setDirectory(str(sub))
+        cleared()
+        assert not calls and target.exists()
+    finally:
+        app.removeEventFilter(controls)
+        dialog.reject()

@@ -209,7 +209,7 @@ class SettingsDialog(QDialog):
                 detail=bind(QLabel(),'text',description)
                 detail.setWordWrap(True)
                 shortcuts.addRow(key,detail)
-        about = QLabel('Order Flow 3.0.0rc5\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
+        about = QLabel('Order Flow 3.0.0rc6\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
         about.setWordWrap(True)
         self.forms['关于'].addRow(about)
         url='https://github.com/DBCS5201314/order-flow'
