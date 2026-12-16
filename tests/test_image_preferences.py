@@ -238,18 +238,27 @@ def test_open_font_popup_scrolls_independently(win,qtbot):
     field=d.controls['ui_font'][1]
     page=d.tabs.currentWidget()
     page.ensureWidgetVisible(field)
+    # Headless Qt can expose no system fonts. An empty combo refuses to open.
+    # Populate only this test widget and keep the real popup and wheel handling.
+    from PySide6.QtCore import QSignalBlocker
+    with QSignalBlocker(field):
+        field.clear()
+        field.addItems([f'Test Family {i:03d}' for i in range(128)])
+        field.setCurrentIndex(0)
     field.setMaxVisibleItems(3)
+    assert field.count()==128
     field.showPopup()
     try:
         view=field.view()
         qtbot.waitUntil(view.isVisible)
         bar=view.verticalScrollBar()
+        qtbot.waitUntil(lambda:bar.maximum()>0)
         start=bar.value()
         page_pos=page.verticalScrollBar().value()
         original=field.currentFont().family()
         _wheel_over(view.viewport(),120 if start else -120)
-        if bar.maximum()>0:
-            assert bar.value()!=start
+        assert bar.value()!=start
+        assert field.currentIndex()==0
         assert page.verticalScrollBar().value()==page_pos
         assert field.currentFont().family()==original
     finally:
