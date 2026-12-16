@@ -41,7 +41,7 @@ def run(app,report):
             exported = path.with_suffix('.md')
             write_markdown(exported,markdown)
             assert exported.read_text(encoding='utf-8') == markdown
-            assert '### 1.1 子条例' in markdown and data['text_blocks'][0]['content'] in markdown
+            assert '### 子条例' in markdown and data['text_blocks'][0]['content'] in markdown
             assert data['metadata']['document_id'] not in markdown
             from app.storage.config_export import render_config,write_config
             import tomlkit

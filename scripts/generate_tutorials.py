@@ -152,8 +152,8 @@ def make_tutorial(language):
         '选择 TOML 导入时，表转为条例，键值转为文本框，同列的表数组转为表格。导出时请保持列名唯一、非空。\n\n两种格式都可略过图片，或选择 Base64 内嵌原图。Base64 会增加体积，可能带有拍摄位置。导出文件为明文，不带版本历史。导入只读取内嵌图片。',
         'TOML sections become orders, keys become cards and uniform arrays of tables become grids. Use unique, nonempty column names.\n\nEither format can skip images or embed originals as Base64. Base64 adds size and may retain location metadata. Exports are plaintext without version history. Only embedded images are imported.',color='#FFC69B')
     block('md-sample','exchange','动手试 · 四行 Markdown','Try four lines of Markdown',
-        '把下一张卡片的正文复制到 UTF-8 文件「练习.md」。打开「文件 → 导入与导出」，选择导入和 Markdown，勾选颜色。新标签里应该有一条蓝色条例和一张文本卡。\n\n项目标题只能有一个。## 至 ###### 最多五层，不跳级。正文中若有独立一行 **加粗文字**，请在行首加反斜杠，避免被识别为新卡片。',
-        'Copy only the next card’s body to a UTF-8 file named Practice.md. Choose File → Import and export, import Markdown and keep colors. Look for one blue order and one text card in a new tab.\n\nUse one project title and up to five order levels from ## through ###### without skipping levels. Prefix a standalone **bold line** with a backslash to keep it in the body.',expanded=False)
+        '把下一张卡片的正文复制到 UTF-8 文件「练习.md」。打开「文件 → 导入与导出」，选择导入和 Markdown，勾选颜色。新标签里应该有一条蓝色条例和一张文本卡。\n\n导入默认保留标题中的数字。只有清理旧版阅读文件时才勾选「移除旧版条例和便签编号」。\n\n项目标题只能有一个。## 至 ###### 最多五层，不跳级。正文中若有独立一行 **加粗文字**，请在行首加反斜杠，避免被识别为新卡片。',
+        'Copy only the next card’s body to a UTF-8 file named Practice.md. Choose File → Import and export, import Markdown and keep colors. Look for one blue order and one text card in a new tab.\n\nImport keeps numbers in titles by default. Select “Remove legacy order and note numbers” only for older reading exports.\n\nUse one project title and up to five order levels from ## through ###### without skipping levels. Prefix a standalone **bold line** with a backslash to keep it in the body.',expanded=False)
     block('md-code','exchange','可复制 · 练习.md','Copy · Practice.md',
         '# 雾港\n## 渡口 <!-- blue -->\n**开场**\n凌晨两点，钟响了三声。',
         '# Fog Harbor\n## Pier <!-- blue -->\n**Opening**\nAt two in the morning, the bell rang three times.')

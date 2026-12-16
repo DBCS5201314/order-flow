@@ -131,8 +131,8 @@ def parse_config(text,title):
     return validate(doc)
 
 
-def exchange_import(text,fmt,title,images=True,notes=True,colors=True):
-    data=parse_md(text) if fmt=='md' else parse_config(text,title)
+def exchange_import(text,fmt,title,images=True,notes=True,colors=True,strip_numbers=False):
+    data=parse_md(text,strip_numbers=strip_numbers) if fmt=='md' else parse_config(text,title)
     if not notes:data['notes']=[]
     if not colors:
         for group in ('orders','text_blocks','notes'):
@@ -196,7 +196,9 @@ class Transfer(QDialog):
         self.colors.setChecked(True)
         self.profile=QCheckBox(L('结构化 Markdown（便于再次导入）','Structured Markdown for reimport'))
         self.profile.setChecked(True)
-        for x in [self.notes,self.colors,self.profile]:layout.addWidget(x)
+        self.strip_numbers=QCheckBox(L('移除旧版条例和便签编号（1、1.1 等）','Remove legacy order and note numbers (1, 1.1, …)'))
+        self.strip_numbers.setToolTip(L('条例和便签分别检查，仅移除从 1 开始且与层级完整匹配的编号。','Orders and notes are checked separately. Only complete sequences starting at 1 are removed.'))
+        for x in [self.notes,self.colors,self.profile,self.strip_numbers]:layout.addWidget(x)
         self.hint=QLabel()
         self.hint.setWordWrap(True)
         layout.addWidget(self.hint)
@@ -217,6 +219,7 @@ class Transfer(QDialog):
         export=self.direction.currentIndex()
         md=not self.format.currentIndex()
         self.prompt_button.setVisible(md)
+        self.strip_numbers.setVisible(bool(md and not export))
         self.profile.setVisible(bool(md and export))
         self.colors.setVisible(bool(md and (not export or self.profile.isChecked())))
         count=sum(bool(x.get('of_image')) for x in self.w.controller.data['text_blocks'])
@@ -237,7 +240,7 @@ class Transfer(QDialog):
             if not path:return
             f=Path(path)
             if f.stat().st_size>MAX_FILE_BYTES:raise DocumentError('File exceeds 64 MiB')
-            data=exchange_import(f.read_text(encoding='utf-8-sig'),fmt,f.stem,**opts)
+            data=exchange_import(f.read_text(encoding='utf-8-sig'),fmt,f.stem,strip_numbers=self.strip_numbers.isChecked(),**opts)
             self.accept()
             open_copy(self.w,data)
 

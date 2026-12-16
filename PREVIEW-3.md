@@ -1,4 +1,4 @@
-# 条理条例 · Order Flow 3.0 RC 1
+# 条理条例 · Order Flow 3.0 RC 2
 
 ## 本次源码更新
 

@@ -378,7 +378,7 @@
   "联机项目：本机自动保存已暂停": "Shared project: local autosave is paused",
   "联机项目暂停自动保存，私人标签页仍按原设置保存；异常恢复继续工作。": "Autosave is paused for shared projects. Private tabs keep their autosave preferences, and recovery remains active.",
   "单击管理联机；按住 F8 查看状态，松手收起。": "Click to manage the room. Hold F8 to view status; release to dismiss.",
-  "Order Flow 3.0.0rc1\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。": "Order Flow 3.0.0rc1\nContainer format: 2\nOffline by default, optional LAN collaboration\n\nDependency licenses:\nPython — PSF\nPySide6 / Qt — LGPL v3 (Dynamic Linking)\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + Runtime Exception\nSee THIRD_PARTY_NOTICES.md and LICENSES.",
+  "Order Flow 3.0.0rc2\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。": "Order Flow 3.0.0rc2\nContainer format: 2\nOffline by default, optional LAN collaboration\n\nDependency licenses:\nPython — PSF\nPySide6 / Qt — LGPL v3 (Dynamic Linking)\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + Runtime Exception\nSee THIRD_PARTY_NOTICES.md and LICENSES.",
   "当前权限": "Current access",
   "先选择成员": "Select a member",
   "成员授权": "Member access",

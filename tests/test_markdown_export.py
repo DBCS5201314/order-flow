@@ -25,10 +25,10 @@ def example():
 
 def test_export_contains_full_ordered_hierarchy_and_hidden_content_without_internal_fields():
     data=example(); before=deepcopy(data); result=render_markdown(data)
-    assert result.startswith('# 写作计划\n\n## 1 第一章\n\n**重点**')
-    assert result.index('重点')<result.index('### 1.1 子条例')<result.index('## 2 第二章')<result.index('## 便签')
+    assert result.startswith('# 写作计划\n\n## 第一章\n\n**重点**')
+    assert result.index('重点')<result.index('### 子条例')<result.index('## 第二章')<result.index('## 便签')
     assert data['text_blocks'][1]['content'] in result
-    assert '子条例正文' in result and '### 1 提醒\n\n明天继续' in result
+    assert '子条例正文' in result and '### 提醒\n\n明天继续' in result
     for key in ['metadata','document_id','parent_id','order_id','expanded','created_at','#FFAA00',data['metadata']['document_id']]:
         assert key not in result
     assert data==before
@@ -41,7 +41,7 @@ def test_export_preserves_deep_hierarchy_with_valid_markdown_headings_and_litera
         if parent:item['parent_id']=parent
         parent=item['id']; data['orders'].append(item)
     result=render_markdown(data)
-    assert '###### '+'.'.join(['1']*12)+' 章节 \\*星号\\* \\[方括号\\] 续行' in result
+    assert '###### 章节 \\*星号\\* \\[方括号\\] 续行 <!-- order-flow-depth: 12 -->' in result
     assert all(not line.startswith('#######') for line in result.splitlines())
     assert render_markdown(blank())=='# 未命名\n'
 
@@ -125,3 +125,59 @@ def test_export_english_ui_localizes_notes_heading_without_translating_content(w
     text=path.read_text(encoding='utf-8')
     assert '## Notes' in text and '第一章' in text and '明天继续' in text
     assert any(a.text()=='Import and export…' for a in w.file_menu.actions())
+
+
+def test_markdown_roundtrip_preserves_original_numbers_only():
+    from app.storage.structured import parse_md,render_profile
+    data=example()
+    data['orders'][1]['name']='2026 计划'
+    data['orders'][0]['name']='1.1 手写编号'
+    for render in (render_markdown,render_profile):
+        doc=parse_md(render(data))
+        assert [o['name'] for o in doc['orders']]==['2026 计划','1.1 手写编号','第二章']
+        assert doc['notes'][0]['name']=='提醒'
+
+
+def test_legacy_numbers_are_opt_in_and_mixed_outlines_are_untouched():
+    from app.storage.structured import parse_md
+    text='# 1 项目\n## 1 甲\n### 1.1 2026 计划\n**1 卡片**\n1 正文\n## 2 乙\n---\n## Notes\n### 1 提醒'
+    assert parse_md(text)['orders'][0]['name']=='1 甲'
+    doc=parse_md(text,strip_numbers=True)
+    assert [o['name'] for o in doc['orders']]==['甲','2026 计划','乙']
+    assert doc['notes'][0]['name']=='提醒'
+    assert doc['metadata']['name']=='1 项目'
+    assert doc['text_blocks'][0]['name']=='1 卡片'
+    assert doc['text_blocks'][0]['content']=='1 正文'
+    for mixed in ['乙','02 乙','2026 乙','2.0 乙','2']:
+        assert parse_md(text.replace('2 乙',mixed),strip_numbers=True)['orders'][0]['name']=='1 甲'
+
+
+def test_cleanup_option_only_on_markdown_import(window,monkeypatch,tmp_path):
+    from app.views.transfer import Transfer
+    dialog=Transfer(window)
+    assert not dialog.strip_numbers.isHidden() and not dialog.strip_numbers.isChecked()
+    dialog.direction.setCurrentIndex(1)
+    assert dialog.strip_numbers.isHidden()
+    dialog.direction.setCurrentIndex(0)
+    dialog.format.setCurrentIndex(1)
+    assert dialog.strip_numbers.isHidden()
+    dialog.format.setCurrentIndex(0)
+    dialog.strip_numbers.setChecked(True)
+    path=tmp_path/'旧.md'
+    path.write_text('# 示例\n## 1 甲\n### 1.1 乙',encoding='utf-8')
+    monkeypatch.setattr(QFileDialog,'getOpenFileName',lambda *args:(str(path),''))
+    dialog.run()
+    assert [o['name'] for o in window.controller.data['orders']]==['甲','乙']
+
+
+def test_reading_export_deep_outline_import():
+    from app.storage.structured import parse_md
+    data=blank()
+    for i in range(8):
+        item=dict(id=uid(),name=f'Level {i}',expanded=True)
+        if i:item['parent_id']=data['orders'][-1]['id']
+        data['orders'].append(item)
+    orders=parse_md(render_markdown(data))['orders']
+    assert len(orders)==8
+    for i in range(1,8):
+        assert orders[i]['name']==f'Level {i}' and orders[i]['parent_id']==orders[i-1]['id']

@@ -21,21 +21,21 @@ def render_markdown(data, title=None, notes_title='便签'):
         children[item.get('parent_id')].append(item)
     for item in data['text_blocks']:
         blocks[item['order_id']].append(item)
-    stack = [(item,(index,)) for index,item in reversed(list(enumerate(children[None],1)))]
+    stack = [(item,1) for item in reversed(children[None])]
     while stack:
-        item,number = stack.pop()
-        # Number paths retain precise hierarchy beyond Markdown's six heading levels.
-        sections.append('#'*min(len(number)+1,6)+' '+'.'.join(map(str,number))+' '+_label(item['name']))
+        item,depth = stack.pop()
+        # Keep deeper outlines recoverable without adding visible title prefixes.
+        marker = f' <!-- order-flow-depth: {depth} -->' if depth>5 else ''
+        sections.append('#'*min(depth+1,6)+' '+_label(item['name'])+marker)
         for block in blocks[item['id']]:
             sections.append('**'+_label(block['name'])+'**')
             if block['content']:
                 sections.append(block['content'])
-        stack.extend((child,number+(index,)) for index,child in
-                     reversed(list(enumerate(children[item['id']],1))))
+        stack.extend((child,depth+1) for child in reversed(children[item['id']]))
     if data['notes']:
         sections.extend(['---','## '+_label(notes_title)])
-        for index,note in enumerate(data['notes'],1):
-            sections.append('### '+str(index)+' '+_label(note['name']))
+        for note in data['notes']:
+            sections.append('### '+_label(note['name']))
             if note['content']:
                 sections.append(note['content'])
     return '\n\n'.join(sections)+'\n'

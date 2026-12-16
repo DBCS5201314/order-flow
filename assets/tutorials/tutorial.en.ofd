@@ -355,7 +355,7 @@ color = "#FFC69B"
 id = "6b569e2f-76e5-5063-9fa4-5c96d798349a"
 order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
 name = "Try four lines of Markdown"
-content = "Copy only the next card’s body to a UTF-8 file named Practice.md. Choose File → Import and export, import Markdown and keep colors. Look for one blue order and one text card in a new tab.\n\nUse one project title and up to five order levels from ## through ###### without skipping levels. Prefix a standalone **bold line** with a backslash to keep it in the body."
+content = "Copy only the next card’s body to a UTF-8 file named Practice.md. Choose File → Import and export, import Markdown and keep colors. Look for one blue order and one text card in a new tab.\n\nImport keeps numbers in titles by default. Select “Remove legacy order and note numbers” only for older reading exports.\n\nUse one project title and up to five order levels from ## through ###### without skipping levels. Prefix a standalone **bold line** with a backslash to keep it in the body."
 expanded = false
 
 [[text_blocks]]

@@ -10,6 +10,7 @@ Organize the material
 
 Structure and ownership
 - Start with exactly one # Project title. Start headings in column one with a space after the hashes and a nonempty name.
+- Keep numbers in source titles. Do not add numbering to orders or notes unless requested.
 - Use ## for a top-level order, ### for its child and up to ###### for level five. Add only one hash when descending. Repeat the same depth for siblings or reduce it to return to a higher level. Use lists inside cards for deeper structures.
 - Put **Card name** on its own line under an order. Start the body on the next line. Never put prose directly below a project or order heading. Cards belong to the most recent order. Finish parent cards before starting child orders. Repeating a heading creates another order.
 - Use paragraphs, lists and fenced code inside cards. To keep a literal # heading, **standalone bold line**, --- or initial backslash, prefix the line with one extra backslash, e.g. \# Example. Open code fences in column one with three backticks or tildes. Close with the same marker on its own line. Headings inside fences need no escaping.

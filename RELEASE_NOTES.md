@@ -1,6 +1,8 @@
-# Order Flow 3.0 RC 1 · 条理条例
+# Order Flow 3.0 RC 2 · 条理条例
 
-**预发布版 · v3.0.0-rc.1**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+**预发布版 · v3.0.0-rc.2**　建议先用副本试用。需要稳定版的用户可继续使用 [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)。
+
+RC 2 的阅读版 Markdown 保留原题。导入旧文件时，可选「移除旧版条例和便签编号」。
 
 ## 从 2.x 升级
 
@@ -24,6 +26,8 @@
 ---
 
 ## English · Release candidate
+
+RC 2 preserves original headings in reading exports. Markdown import can optionally remove legacy order and note numbers.
 
 **Back up before testing.** Opening a 2.x project leaves it untouched. Use **Ctrl+Shift+S** to save a separate copy first. Saving, creating a snapshot or enabling encryption writes a new container that 2.x cannot open. Keep the original. This candidate uses separate settings from 2.x.
 

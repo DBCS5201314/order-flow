@@ -51,7 +51,25 @@ def grid_rows(text):
     return rows
 
 
-def parse_md(text):
+def _remove_legacy_numbers(items):
+    # Only remove a complete, sequential outline. Never guess on mixed titles.
+    paths = {}
+    counts = {}
+    names = []
+    for item in items:
+        parent = item.get('parent_id')
+        counts[parent] = counts.get(parent, 0) + 1
+        path = paths.get(parent, '') + str(counts[parent])
+        paths[item['id']] = path + '.'
+        prefix, _, name = item['name'].partition(' ')
+        if prefix != path or not name.strip():
+            return
+        names.append(name)
+    for item, name in zip(items, names):
+        item['name'] = name
+
+
+def parse_md(text, *, strip_numbers=False):
     data=blank()
     trail=[]
     notes=False
@@ -97,6 +115,11 @@ def parse_md(text):
         active=None
         name=(h[2] if h else card[1]).strip()
         if not name:raise DocumentError(f'Line {i+1}: empty title')
+        depth=len(h[1])-1 if h else 0
+        if depth==5 and not notes:
+            marker=re.fullmatch(r'(.+) <!-- order-flow-depth: ([1-9][0-9]{0,8}) -->',name)
+            if marker and int(marker[2])>5:
+                name,depth=marker[1],int(marker[2])
         item=dict(id=uid(),name=name,expanded=True)
         if tag:
             token=tag[1].lower()
@@ -113,7 +136,6 @@ def parse_md(text):
             data['notes'].append(item)
             active=item
         elif h:
-            depth=len(h[1])-1
             if depth>len(trail)+1:raise DocumentError(f'Line {i+1}: missing parent')
             del trail[depth-1:]
             if trail:item['parent_id']=trail[-1]
@@ -127,6 +149,9 @@ def parse_md(text):
             raise DocumentError(f'Line {i+1}: missing order')
     finish()
     if not title or fence:raise DocumentError('Missing title or unclosed code fence')
+    if strip_numbers:
+        _remove_legacy_numbers(data['orders'])
+        _remove_legacy_numbers(data['notes'])
     return validate(data)
 
 
