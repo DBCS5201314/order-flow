@@ -18,6 +18,7 @@ class Controller(QObject):
         self.after_field = None
         self.after_structure = None
         self.undo_handler = None
+        self.pair_handler = None
         self.dirty_handler = None
 
     @property
@@ -76,6 +77,35 @@ class Controller(QObject):
             self.history.push(before, self.data, label, key)
             if self.after_structure is not None:self.after_structure(before,self.data)
             self.changed.emit(kind)
+
+    def duplicate(self, ident=None):
+        import re
+        ident=ident or self.selected
+        root=self.item('orders',ident)
+        if not root:return
+        used={x['name'] for x in self.siblings('orders',ident)}
+        stem=re.sub(r'[0-9]+$','',root['name']) or root['name']
+        n=1
+        while stem+str(n) in used:n+=1
+        ids={x:uid() for x in self.descendants(ident)|{ident}}
+        def copy_branch():
+            orders=self.data['orders']
+            copies=[]
+            for item in orders:
+                if item['id'] not in ids:continue
+                new=clone(item)
+                new['id']=ids[item['id']]
+                if item is root:new['name']=stem+str(n)
+                else:new['parent_id']=ids[item['parent_id']]
+                copies.append(new)
+            pos=orders.index(root)+1
+            orders[pos:pos]=copies
+            blocks=self.data['text_blocks']
+            blocks.extend([dict(clone(b),id=uid(),order_id=ids[b['order_id']])
+                           for b in blocks if b['order_id'] in ids])
+            self.selected=ids[ident]
+        self.transact('Duplicate',copy_branch)
+        if self.selected==ids[ident]:return self.selected
 
     def add(self, group, parent=None, after=None, name=None, expanded=True):
         item = dict(id=uid(), name=name or {'orders':'新建条例','text_blocks':'新建文本','notes':'新建便签'}[group], expanded=expanded)
@@ -216,10 +246,15 @@ class Controller(QObject):
         self.history.barrier()
         self.changed.emit(f'expand:{group}:{ident}')
 
-    def undo(self, redo=False):
+    def undo(self, redo=False, paired=False):
         if self.undo_handler is not None:
             self.undo_handler(redo)
             return
+        index=self.history.index-(not redo)
+        if not paired and self.pair_handler and 0<=index<len(self.history.entries):
+            entry=self.history.entries[index]
+            if 'move_token' in entry and not self.pair_handler(self,entry,redo):
+                return
         state = self.history.redo(self.data) if redo else self.history.undo(self.data)
         if state:
             state['metadata'] = clone(self.data['metadata'])

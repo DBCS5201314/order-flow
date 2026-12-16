@@ -100,9 +100,9 @@ def test_ui_export_does_not_change_saved_project_or_layout(window,tmp_path,monke
     assert source.read_bytes()==raw and w.controller.data==before and not w.controller.dirty
     assert w.store.path==source and w.controller.history.index==history
     assert w.splitter.sizes()==widths and w.tabs.count()==tabs and w.controller.selected==selected
-    assert any(a.text()=='导出 TOML 配置…' for a in w.file_menu.actions())
+    assert any(a.text()=='导入与导出…' for a in w.file_menu.actions())
     w.switch_language('en',persist=False)
-    assert any(a.text()=='Export TOML Configuration…' for a in w.file_menu.actions())
+    assert any(a.text()=='Import and export…' for a in w.file_menu.actions())
 
 
 def test_ui_export_unsaved_current_tab_cancel_error_and_source_protection(window,tmp_path,monkeypatch):

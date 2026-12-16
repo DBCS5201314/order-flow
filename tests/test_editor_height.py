@@ -122,13 +122,18 @@ def test_double_click_removes_old_fixed_height_and_undo_redo_work(window,qtbot):
     w.controller.expand('text_blocks',ident,False);qtbot.wait(25)
     w.controller.expand('text_blocks',ident,True);qtbot.wait(25)
     card=w.panes['text_blocks'].cards[ident];assert card.editor.height()==240
-    qtbot.mouseDClick(card.grip,Qt.LeftButton,pos=QPoint(5,5));qtbot.wait(25)
+    qtbot.mouseDClick(card.grip,Qt.LeftButton,pos=QPoint(5,5))
     assert 'editor_height' not in w.controller.item('text_blocks',ident)
     assert card.editor.height()<80
-    w.controller.undo();qtbot.wait(40)
-    assert w.panes['text_blocks'].cards[ident].editor.height()==240
-    w.controller.undo(True);qtbot.wait(40)
-    assert w.panes['text_blocks'].cards[ident].editor.height()<80
+    # Undo and redo rebuild the pane on the next event-loop turn.
+    cards=lambda:w.panes['text_blocks'].cards
+    w.controller.undo()
+    assert w.controller.item('text_blocks',ident)['editor_height']==240
+    qtbot.waitUntil(lambda:cards()[ident].editor.height()==240,timeout=2000)
+    w.controller.undo(True)
+    assert 'editor_height' not in w.controller.item('text_blocks',ident)
+    qtbot.waitUntil(lambda:cards()[ident].editor.height()<80 and
+                    cards()[ident]._height_signature==cards()[ident].height_signature(),timeout=2000)
 
 
 def test_clicking_grip_does_not_disable_auto_height(window,qtbot):
@@ -155,3 +160,26 @@ def test_lost_mouse_capture_cancels_drag_and_restores_auto(window,qtbot):
     QApplication.sendEvent(card.grip,QEvent(QEvent.UngrabMouse));qtbot.wait(25)
     assert card.grip.start is None and card.editor.height()==before
     assert 'editor_height' not in card.controller.item(card.group,card.ident)
+
+
+@pytest.mark.parametrize('group',['text_blocks','notes'])
+def test_reset_height_is_immediate_even_with_pending_layout(window,qtbot,group):
+    card=card_with_text(window,qtbot,'short',group)
+    ident=card.ident
+    c=window.controller
+    c.update(group,ident,'editor_height',240)
+    c.expand(group,ident,False)
+    c.expand(group,ident,True)
+    card=window.panes[group].cards[ident]
+    assert card.editor.height()==240
+    # A busy event loop may postpone a pending resize. The explicit reset
+    # must fit the editor and its enclosing card before returning.
+    card.height_timer.start(60000)
+    qtbot.mouseDClick(card.grip,Qt.LeftButton,pos=QPoint(5,5))
+    assert 'editor_height' not in c.item(group,ident)
+    assert card.editor.height()<80
+    assert card.height()<240
+    assert card.editor.verticalScrollBarPolicy()==Qt.ScrollBarAlwaysOff
+    card.height_timer.setInterval(16)
+    card.editor.setPlainText("line\n"*8)
+    qtbot.waitUntil(lambda:card.editor.height()>100,timeout=2000)

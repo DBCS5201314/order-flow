@@ -5,11 +5,23 @@
 <p align="center">一款免费开源的三栏写作工具。左边排章节，中间写正文，右边随手记。<br>
 默认离线，无需账号。需要一起写时，可在局域网共享当前项目。</p>
 
-**[下载最新版](https://github.com/DBCS5201314/order-flow/releases/latest)** · [English](README.en.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
+**[下载稳定版](https://github.com/DBCS5201314/order-flow/releases/latest)** · [English](README.en.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
 
 ![《雾港》写作界面。左侧选择凌晨的渡口，中间分卡片写开场、对话和伏笔，右侧保留时间线与待查资料。](design/preview/zh_CN.png)
 
-## 下载与运行 · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
+## 试用 3.0 RC 1
+
+用左栏规划章节，中栏排列正文、图片与表格，右栏保留跨章节的线索。用 **版本** 给当前稿留一份快照，之后可以对比修改或恢复到新标签页。项目和历史可一起加密。
+
+- **整理资料**　单击条例标题，按 Ctrl+C 复制整棵树。切换标签后按 Ctrl+V 插入同级，或按 Ctrl+Shift+V 插入子级。
+- **与 AI 交换内容**　按 Ctrl+Shift+I 导入[示例 Markdown](examples/OrderFlow3.md)。在导入与导出窗口复制[中文提示词](assets/order-flow/SKILL.md)，让 AI 按同一格式组织内容。
+- **多人协作**　为表格增加整卡编辑锁。使用同一版本联机，房主负责保存项目。
+
+**升级前请备份。** 3.0 能打开 2.x 项目。保存到新格式后，2.x 无法读取。首次试用建议用 Ctrl+Shift+S 另存新文件。密码丢失无法恢复，导出的 Markdown 和 TOML 是明文。
+
+[候选版说明](RELEASE_NOTES.md) · [从源码构建](PREVIEW-3.md) · [性能测试](PERFORMANCE.md) · [后续规划](ROADMAP.md)
+
+## 稳定版下载与运行 · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
 
 | 平台 | 直接下载 | 如何启动 |
 | --- | --- | --- |
@@ -28,8 +40,8 @@ macOS 测试版未经 Apple 开发者签名和公证，系统可能阻止打开�
 
 | 想做什么 | 选择什么格式 |
 | --- | --- |
-| 下次继续编辑 | **Ctrl+S** 保存 `.ofd` 项目，保留层级、卡片和颜色，内部使用 UTF-8 TOML |
-| 给别人或 AI 阅读 | [Markdown](MARKDOWN_EXPORT.md) 保留标题、正文与便签，省去内部 ID、颜色和计时信息 |
+| 下次继续编辑 | **Ctrl+S** 保存 `.ofd` 项目，保留层级、卡片、图片和手动版本。3.0 使用 OFD 2 容器 |
+| 给别人或 AI 阅读 | [Markdown](MARKDOWN_EXPORT.md) 保留标题、正文与便签，可选颜色标记，省去内部 ID 和计时信息 |
 | 生成程序配置 | [TOML 配置](CONFIG_EXPORT.md) 自动识别值类型，[查看示例](examples/configuration-demo.toml) |
 
 只有 `.ofd` 可以作为项目重新打开。导出不会替你保存项目。新项目默认保存在「文档/Order Flow」，配置、备份和恢复记录存放在本机应用数据目录。

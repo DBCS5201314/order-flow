@@ -1,0 +1,4 @@
+# Keep embedded containers and legacy documents byte-for-byte identical.
+*.ofd binary
+*.ico binary
+*.png binary

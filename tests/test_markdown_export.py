@@ -86,7 +86,7 @@ def test_menu_export_current_unsaved_tab_commits_name_and_retains_dirty_history(
     assert '已提交名称' in result and '第一章' not in result
     assert current.dirty and w.store is store and w.store.path is None
     assert current.history.index>0 and current.data['metadata']['document_id']==before_id
-    action=next(a for a in w.file_menu.actions() if a.text()=='导出 Markdown…')
+    action=next(a for a in w.actions() if a.text()=='导出当前项目')
     assert action.shortcut().toString()=='Ctrl+Shift+E'
 
 
@@ -124,4 +124,4 @@ def test_export_english_ui_localizes_notes_heading_without_translating_content(w
     assert w.export_markdown()
     text=path.read_text(encoding='utf-8')
     assert '## Notes' in text and '第一章' in text and '明天继续' in text
-    assert any(a.text()=='Export Markdown…' for a in w.file_menu.actions())
+    assert any(a.text()=='Import and export…' for a in w.file_menu.actions())

@@ -44,6 +44,10 @@ def wire(message):
 
 
 def document_text(data):
+    from app.storage.structured import grid_rows
+    for block in data['text_blocks']:
+        if block.get('of_table') is True and (block.get('of_image') or not grid_rows(block['content'])):
+            raise ValueError('Invalid shared table')
     text=serialize(data)
     if len(text.encode('utf-8'))>MAX_PROJECT:
         raise ValueError('共享项目过大，当前联机版本最多支持 2 MiB 项目。')

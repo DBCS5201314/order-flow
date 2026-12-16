@@ -1,10 +1,16 @@
+from app.services.file_locations import dialog_directory
+from app.views import transfer
+from app.storage.container import Locked, MAGIC
+from app.views import local_tools
+from app.views.card_clipboard import CardClipboard
+from app.storage.structured import render_profile
 from copy import deepcopy
 from pathlib import Path
 import time
 from app.controllers.session import DocumentSession
 from PySide6.QtCore import Qt, QTimer, QByteArray, QEvent, QThreadPool
 from PySide6.QtGui import QAction, QKeySequence, QFont, QColor, QActionGroup
-from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,QSizePolicy,QToolButton,
+from PySide6.QtWidgets import (QSystemTrayIcon,QStyle,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QMenuBar,QSizePolicy,QToolButton,
     QGridLayout,QSplitter,QFileDialog,QMessageBox,QApplication,QMenu,QColorDialog,QInputDialog,
     QPlainTextEdit,QLineEdit,QDialog,QDialogButtonBox,QTreeWidget,QTreeWidgetItem,QTabBar)
 from app.controllers.document import Controller
@@ -51,6 +57,8 @@ class MainWindow(QMainWindow):
         self.safety = Safety(self.config)
         self.pending_render = False
         self.pending_groups = set()
+        self._parked_views = {}
+        self._highlighted = set()
         self.io_busy = False
         self.setWindowTitle('Order Flow')
         self.resize(1280,800)
@@ -97,6 +105,11 @@ class MainWindow(QMainWindow):
         self.menu_bar.setSizePolicy(QSizePolicy.Preferred,QSizePolicy.Preferred)
         left.addWidget(self.menu_bar)
         left.addWidget(self.network_button)
+        self.version_button=QToolButton()
+        self.version_button.setObjectName('versionButton')
+        bind(self.version_button,'text','版本')
+        self.version_button.clicked.connect(lambda:self.safe(lambda:local_tools.Versions(self).exec()))
+        left.addWidget(self.version_button)
         left.addStretch()
         top_row.addWidget(controls,0,0)
         self.brand = QLabel()
@@ -132,6 +145,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(root)
         self.setStatusBar(NoticeStatusBar(self,root))
         self.statusBar().hide()
+        self.tray=None
+        self.exiting=False
+        self.clips=CardClipboard(self)
+        self._cut_highlighted=set()
         self.create_menus()
         self.connect_session(self.session)
         self.render()
@@ -157,16 +174,26 @@ class MainWindow(QMainWindow):
         return session
 
     def connect_session(self,session):
-        session.callback = lambda kind:self.on_change(kind) if self.session is session else self.update_tabs()
+        def changed(kind):
+            if self.session is session:
+                self.on_change(kind)
+            else:
+                self.discard_view(session)
+                self.update_tabs()
+        session.controller.pair_handler=self.clips.undo_pair
+        session.callback = changed
         session.controller.changed.connect(session.callback)
 
-    def update_tabs(self):
+    def update_tabs(self,active_dirty=None):
         for index,session in enumerate(self.sessions):
             name = session.store.path.name if session.store.path else (session.document_label or tr('未命名.ofd'))
             if session.network_role:
                 name = tr('断线：{v0}',v0=name) if session.network_role=='disconnected' else tr('联机：{v0}',v0=name)
-            self.tabs.setTabText(index,name+(' *' if session.controller.dirty else ''))
-            self.tabs.setTabToolTip(index,str(session.store.path or name))
+            dirty=active_dirty if session is self.session and active_dirty is not None else session.controller.dirty
+            title=name+(' *' if dirty else '')
+            tip=str(session.store.path or name)
+            if self.tabs.tabText(index)!=title:self.tabs.setTabText(index,title)
+            if self.tabs.tabToolTip(index)!=tip:self.tabs.setTabToolTip(index,tip)
 
     def prepare_tab(self):
         # Reuse only an untouched empty placeholder. Never replace a user's document.
@@ -178,6 +205,44 @@ class MainWindow(QMainWindow):
         self.connect_session(session)
         self.tabs.addTab(tr('未命名.ofd'))
         self.tabs.setCurrentIndex(len(self.sessions)-1)
+
+    def discard_view(self,session):
+        for view,_,_ in self._parked_views.pop(session,{}).values():
+            view.deleteLater()
+
+    def activate_view(self,target):
+        # Only reuse settled, offline pages. Remote changes and pending structural
+        # edits must be rendered from the model. Keep at most two inactive pages.
+        if self.network.bound(target):
+            self.discard_view(target)
+        cached = self._parked_views.pop(target,None)
+        keep = (not self.pending_render and not self.network.bound()
+                and not self.session.closed and self.controller.active
+                and 0 < sum(len(p.cards) for p in self.panes.values()) <= 400)
+        if keep or cached:
+            old = {group:pane.park_view() for group,pane in self.panes.items()}
+            if keep:
+                self._parked_views[self.session] = old
+                if len(self._parked_views)>2:
+                    self.discard_view(next(iter(self._parked_views)))
+            else:
+                for view,_,_ in old.values():
+                    view.deleteLater()
+        self.session = target
+        if not cached:
+            if keep:
+                for pane in self.panes.values():
+                    pane.create_view()
+            self.render(capture=False)
+            return
+        self.pending_render = False
+        self.pending_groups.clear()
+        self.panes['text_blocks'].displayed_order = self.controller.selected
+        for group,pane in self.panes.items():
+            pane.restore_view(cached[group])
+            pane.update_actions()
+        self.refresh_selection()
+        self.update_info()
 
     def switch_tab(self,index):
         if not hasattr(self,'panes') or index < 0 or index >= len(self.sessions):
@@ -196,8 +261,7 @@ class MainWindow(QMainWindow):
         self.session.scrolls = {group:(pane.tree if group == 'orders' else pane.scroll).verticalScrollBar().value()
                                for group,pane in self.panes.items()}
         self.statusBar().clearMessage()
-        self.session = target
-        self.render(capture=False)
+        self.activate_view(target)
         self.record_time()
         def restore():
             if self.session is target:
@@ -218,6 +282,7 @@ class MainWindow(QMainWindow):
         self.record_time(False)
         self.statusBar().clearMessage()
         closed = self.session
+        if self.clips.source is closed:self.clips.clear()
         closed.closed = True
         closed.controller.changed.disconnect(closed.callback)
         self.tabs.blockSignals(True)
@@ -229,15 +294,14 @@ class MainWindow(QMainWindow):
             self.connect_session(replacement)
             self.tabs.addTab(tr('未命名.ofd'))
         target = original if original in self.sessions else self.sessions[min(index,len(self.sessions)-1)]
-        self.session = target
         self.tabs.setCurrentIndex(self.sessions.index(target))
         self.tabs.blockSignals(False)
-        self.render(capture=False)
+        self.activate_view(target)
         self.record_time()
         return True
 
     def action(self,menu,title,callback,shortcut=None):
-        action = QAction(title,self)
+        action = QAction(title,self if shortcut else menu)
         bind(action,'text',title)
         if shortcut:
             action.setShortcuts([QKeySequence(x) for x in shortcut.split('|')])
@@ -246,19 +310,31 @@ class MainWindow(QMainWindow):
         return action
 
     def create_menus(self):
-        for title,callback,shortcut in [(tr('新建'),self.new,'Ctrl+N'),(tr('打开…'),self.open_dialog,'Ctrl+O'),
-                (tr('保存'),self.save,'Ctrl+S'),(tr('另存为…'),lambda:self.save(True),'Ctrl+Shift+S')]:
-            self.action(self.file_menu,title,callback,shortcut)
-        self.action(self.file_menu,tr('导出 Markdown…'),self.export_markdown,'Ctrl+Shift+E')
-        self.action(self.file_menu,tr('导出 TOML 配置…'),self.export_config)
-        self.action(self.file_menu,tr('打开使用教程'),self.open_tutorial,'F1')
-        self.recent_menu = self.file_menu.addMenu(tr('最近打开的文件'))
+        file=self.file_menu
+        self.action(file,tr('新建'),self.new,'Ctrl+N')
+        self.action(file,tr('打开…'),self.open_dialog,'Ctrl+O')
+        self.recent_menu = file.addMenu(tr('最近打开的文件'))
         bind(self.recent_menu,'title','最近打开的文件')
         self.recent_menu.aboutToShow.connect(self.update_recent)
-        self.file_menu.addSeparator()
+        file.addSeparator()
+        self.action(file,tr('保存'),self.save,'Ctrl+S')
+        self.action(file,tr('另存为…'),lambda:self.save(True),'Ctrl+Shift+S')
+        self.action(file,tr('导入与导出…'),lambda:transfer.Transfer(self).exec(),'Ctrl+Shift+I')
+        self.action(file,tr('导出无历史副本…'),lambda:transfer.clean_copy(self))
+        self.action(file,tr('文件加密与密码…'),lambda:local_tools.password_dialog(self))
+        file.addSeparator()
+        self.action(file,tr('打开使用教程'),self.open_tutorial,'F1')
+        file.addSeparator()
+
+        # Window shortcuts reuse the existing panel buttons and their enabled state.
+        pane=self.panes['text_blocks']
+        self.action(self,tr('导出当前项目'),lambda:transfer.Transfer(self,True).exec(),'Ctrl+Shift+E')
+        self.action(self,tr('添加图片…'),pane.add_image.click,'Ctrl+Shift+P')
+        self.action(self,tr('添加表格…'),pane.add_table.click,'Ctrl+Shift+T')
+        self.action(self,tr('复制条例'),lambda:local_tools.duplicate(self),'Ctrl+D')
         self.action(self.file_menu,tr('关闭当前文件'),self.close_document,'Ctrl+W')
-        self.action(self.file_menu,tr('退出软件'),self.close,'Alt+F4')
-        self.action(self.settings_menu,tr('偏好设置…'),lambda:SettingsDialog(self).exec())
+        self.action(self.file_menu,tr('退出软件'),self.exit_app,'Alt+F4')
+        self.action(self.settings_menu,tr('偏好设置…'),self.open_preferences)
         self.language_menu = self.settings_menu.addMenu(tr('语言 / Language'))
         bind(self.language_menu,'title','语言 / Language')
         self.language_group = QActionGroup(self)
@@ -272,6 +348,9 @@ class MainWindow(QMainWindow):
             self.language_menu.addAction(action)
             self.language_actions[code] = action
         self.settings_menu.addSeparator()
+        self.card_actions=self.settings_menu.addMenu(tr('卡片操作'))
+        bind(self.card_actions,'title','卡片操作')
+        self.card_actions.aboutToShow.connect(self.populate_card_actions)
         self.undo_action = self.action(self.settings_menu,tr('撤销'),lambda:self.controller.undo(),'Ctrl+Z')
         self.redo_action = self.action(self.settings_menu,tr('重做'),lambda:self.controller.undo(True),'Ctrl+Y|Ctrl+Shift+Z')
         for title,callback,key in [(tr('重命名选中卡片'),self.rename_selected,'F2'),(tr('删除选中卡片'),self.delete_selected,'Delete')]:
@@ -285,6 +364,25 @@ class MainWindow(QMainWindow):
         self.action(self.settings_menu,tr('显示 / 隐藏便签栏'),lambda:self.toggle_pane('show_notes'))
         self.action(self.settings_menu,tr('恢复默认布局'),self.reset_layout)
         self.action(self.settings_menu,tr('打开备份 / 恢复目录'),self.open_data_dir)
+
+    def open_preferences(self):
+        dialog=SettingsDialog(self)
+        try:dialog.exec()
+        finally:dialog.deleteLater()
+
+    def populate_card_actions(self):
+        menu=self.card_actions
+        for child in menu.findChildren(QMenu,options=Qt.FindDirectChildrenOnly):
+            child.deleteLater()
+        menu.clear()
+        group,ident=self.selected_card
+        if not self.controller.item(group,ident):
+            ident=self.controller.selected if group=='orders' else None
+        self.clips.add_menu(menu,group,ident)
+        if group=='orders' and ident:
+            action=menu.addAction(tr('创建副本')+'\tCtrl+D')
+            action.setEnabled(self.network.structuring())
+            action.triggered.connect(lambda:self.safe(lambda:local_tools.duplicate(self,ident)))
 
     def update_desktop_shortcut(self):
         from app.services.desktop_shortcut import supported,ensure_desktop_shortcut
@@ -442,13 +540,11 @@ class MainWindow(QMainWindow):
 
     def toggle_pane(self,key):
         self.config.values[key] = not self.config.get(key)
-        self.apply_theme(False)
         self.apply_layout()
         self.config.save()
 
     def reset_layout(self):
         self.config.values.update(show_orders=True,show_notes=True,sizes=[384,640,256])
-        self.apply_theme(False)
         self.apply_layout()
         self.config.save()
 
@@ -457,6 +553,8 @@ class MainWindow(QMainWindow):
             self.config.values['sizes'] = self.splitter.sizes()
 
     def apply_layout(self):
+        self.panes['orders'].setVisible(self.config.get('show_orders'))
+        self.panes['notes'].setVisible(self.config.get('show_notes'))
         sizes = list(self.config.get('sizes'))
         self.splitter.setSizes(sizes)
         # Hidden panels need a layout pass before all three weights can apply.
@@ -498,20 +596,25 @@ class MainWindow(QMainWindow):
                 QTimer.singleShot(0,self.render_pending)
         elif kind.startswith(('expand:','color:')):
             operation,group,ident = kind.split(':')
-            self.capture_editors()
             if operation == 'expand' and group == 'orders':
                 pane = self.panes[group]
                 item = self.controller.item(group,ident)
                 if ident in pane.nodes:
                     pane.nodes[ident].setExpanded(item['expanded'])
-                    pane.cards[ident].arrow.setArrowType(Qt.DownArrow if item['expanded'] else Qt.RightArrow)
-                self.panes['text_blocks'].rebuild()
+                    if ident in pane.cards:
+                        pane.cards[ident].arrow.setArrowType(Qt.DownArrow if item['expanded'] else Qt.RightArrow)
+                if self.panes['text_blocks'].displayed_order != self.controller.selected:
+                    self.capture_editors()
+                    self.selected_card = ('orders',self.controller.selected)
+                    self.panes['text_blocks'].rebuild()
             else:
+                self.capture_editors()
                 self.panes[group].replace_card(ident)
             self.refresh_selection()
         elif kind == 'selection':
-            self.capture_editors()
-            self.panes['text_blocks'].rebuild()
+            if self.panes['text_blocks'].displayed_order != self.controller.selected:
+                self.capture_editors()
+                self.panes['text_blocks'].rebuild()
             self.refresh_selection()
             self.network.order_position(self.controller.selected)
         self.update_info()
@@ -528,9 +631,30 @@ class MainWindow(QMainWindow):
         self.refresh_selection()
         self.update_info()
 
+    def clear_other_selections(self,current):
+        # Preserve the caret, including in collapsed cards that may be rebuilt later.
+        if current.session is not self.session:
+            return
+        keep=(current.group,current.ident)
+        for key,state in self.editor_states.items():
+            if key!=keep and len(state)>2 and state[0]!=state[2]:
+                self.editor_states[key]=(state[0],state[1],state[0])
+        for group in ('text_blocks','notes'):
+            for card in self.panes[group].cards.values():
+                editor=card.editor
+                if card is current or not editor:
+                    continue
+                cursor=editor.textCursor()
+                if cursor.hasSelection():
+                    scroll=editor.verticalScrollBar()
+                    at=scroll.value()
+                    cursor.clearSelection()
+                    editor.setTextCursor(cursor)
+                    scroll.setValue(at)
+
     def capture_editors(self):
-        for pane in self.panes.values():
-            for card in list(pane.cards.values()):
+        for group in ('text_blocks','notes'):
+            for card in self.panes[group].cards.values():
                 if card.editor:
                     self.editor_states[(card.group,card.ident)] = (card.editor.textCursor().position(),card.editor.verticalScrollBar().value(),card.editor.textCursor().anchor())
 
@@ -546,18 +670,36 @@ class MainWindow(QMainWindow):
         self.update_info()
         self.network.refresh_cards()
 
-    def refresh_selection(self):
-        for pane in self.panes.values():
-            for card in pane.cards.values():
-                card.repaint_style()
+    def keyPressEvent(self,event):
+        if self.clips.key(event):
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
-    def switch_language(self,value,persist=True):
+    def refresh_selection(self):
+        # A newly built card already has its initial style.
+        current = {self.selected_card, ('orders',self.controller.selected)}
+        if self.selected_card[1] in self.session.marked:
+            current.update((self.selected_card[0],x) for x in self.session.marked)
+        else:
+            self.session.marked.clear()
+        cut=self.clips.cut_ids if self.clips.source is self.session else set()
+        for group,ident in (self._highlighted ^ current) | (self._cut_highlighted ^ cut):
+            card = self.panes[group].cards.get(ident)
+            if card:
+                card.repaint_style()
+        self._cut_highlighted=cut
+        self._highlighted = current
+
+    def switch_language(self,value,persist=True,rebuild=True):
+        for session in list(self._parked_views):
+            self.discard_view(session)
         self.commit()
         self.config.values['language'] = value
         set_language(value)
         for code,action in self.language_actions.items():
             action.setChecked(code == value)
-        self.render()
+        if rebuild:self.render()
         retranslate(self)
         self.update_info()
         self.network.refresh()
@@ -566,6 +708,8 @@ class MainWindow(QMainWindow):
             self.config.save()
 
     def apply_theme(self,rebuild=True):
+        for session in list(self._parked_views):
+            self.discard_view(session)
         QApplication.instance().setPalette(widget_palette(self.config))
         QApplication.instance().setStyleSheet(stylesheet(self.config))
         p = palette(self.config)
@@ -592,10 +736,11 @@ class MainWindow(QMainWindow):
         seconds = self.session.network_seconds if self.network.guest() else meta['editing_seconds']
         self.info.setText(tr('文件名称：{v0}\n保存日期：{v1}\n编写时长：{v2}',v0=elided, v1=saved_text, v2=duration(seconds)))
         self.info.setToolTip(str(self.store.path or name))
-        self.setWindowTitle(f'{name}{dirty} — Order Flow')
+        lock=tr('已加密')+' · ' if self.store.secret else ''
+        self.setWindowTitle(f'{lock}{name}{dirty} — Order Flow')
         self.undo_action.setEnabled(self.controller.history.index > 0)
         self.redo_action.setEnabled(self.controller.history.index < len(self.controller.history.entries))
-        self.update_tabs()
+        self.update_tabs(bool(dirty))
 
     def resizeEvent(self,event):
         if hasattr(self,'brand'):
@@ -620,8 +765,10 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(20,lambda:self.rename_card(group,ident) if self.session is owner else None)
 
     def rename_card(self,group,ident):
-        card = self.panes[group].cards.get(ident)
+        pane=self.panes[group]
+        card=pane.ensure_order(ident) if group=='orders' else pane.cards.get(ident)
         if card:
+            if group=='orders':pane.tree.scrollToItem(pane.nodes[ident])
             card.rename()
 
     def rename_selected(self):
@@ -640,10 +787,12 @@ class MainWindow(QMainWindow):
             QApplication.sendEvent(widget,QKeyEvent(QEvent.KeyPress,Qt.Key_Delete,Qt.NoModifier))
             return
         group,ident = self.selected_card
-        if ident:
+        if ident and ident in self.session.marked and len(self.session.marked)>1:
+            self.clips.run(lambda:self.clips.delete_many(group,self.session.marked.copy()))
+        elif ident:
             self.delete_card(group,ident)
 
-    def delete_card(self,group,ident):
+    def delete_card(self,group,ident,require_confirmation=False):
         if not self.network.structuring():
             self.network.notice('结构调整需要房主或管理员权限，并等待当前修改同步完成。');return
         item = self.controller.item(group,ident)
@@ -652,7 +801,7 @@ class MainWindow(QMainWindow):
         descendants = self.controller.descendants(ident) if group == 'orders' else set()
         blocks = sum(x['order_id'] in descendants|{ident} for x in self.controller.data['text_blocks']) if group == 'orders' else 0
         mandatory = bool(descendants or blocks) if group == 'orders' else bool(item.get('content'))
-        confirm = mandatory or self.config.get('confirm_empty') or (self.config.get('confirm_delete') and group == 'orders')
+        confirm = require_confirmation or mandatory or self.config.get('confirm_empty') or (self.config.get('confirm_delete') and group == 'orders')
         if confirm:
             details = tr('\n后代条例：{v0}；关联文本：{v1}',v0=len(descendants), v1=blocks) if group == 'orders' else ''
             answer = QMessageBox.question(self,tr('确认删除'),tr('删除“{v0}”？{v1}\n可以通过撤销恢复。',v0=item['name'], v1=details),QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
@@ -663,27 +812,35 @@ class MainWindow(QMainWindow):
             self.selected_card = ('orders',self.controller.selected)
 
     def card_menu(self,group,ident,point):
-        if not self.network.structuring():
-            menu=QMenu(self)
-            self.action(menu,tr('重命名'),lambda:self.rename_card(group,ident)).setEnabled(self.network.editing())
-            menu.exec(point);menu.deleteLater();return
-        self.selected_card = (group,ident)
+        if self.selected_card[0]!=group or ident not in self.session.marked:
+            self.session.marked.clear()
+        self.selected_card=(group,ident)
+        self.refresh_selection()
         item = self.controller.item(group,ident)
         menu = QMenu(self)
-        self.action(menu,tr('重命名'),lambda:self.rename_card(group,ident))
-        self.action(menu,tr('添加子条例') if group == 'orders' else tr('添加同级卡片'),lambda:self.add_card(group,ident))
+        self.clips.add_menu(menu,group,ident)
+        menu.addSeparator()
+        if len(self.session.marked)>1:
+            menu.addAction(tr('删除所选卡片'),lambda:self.clips.run(lambda:self.clips.delete_many(group,self.session.marked.copy()))).setEnabled(self.network.structuring())
+            menu.exec(point);menu.deleteLater();return
+        self.action(menu,tr('重命名'),lambda:self.rename_card(group,ident)).setEnabled(self.network.editing())
+        if not self.network.structuring():
+            menu.exec(point);menu.deleteLater();return
+        self.action(menu,tr('添加子条例') if group == 'orders' else tr('在下方插入便签') if group=='notes' else tr('在下方插入文本框'),lambda:self.add_card(group,ident))
         if group == 'orders':
+            self.action(menu,tr('创建副本'),lambda:local_tools.duplicate(self,ident))
             self.action(menu,tr('添加同级条例'),lambda:self.add_sibling(ident))
         siblings = self.controller.siblings(group,ident)
         index = next(i for i,x in enumerate(siblings) if x['id'] == ident)
-        self.action(menu,tr('上移'),lambda:self.controller.move_step(group,ident,-1)).setEnabled(index > 0)
-        self.action(menu,tr('下移'),lambda:self.controller.move_step(group,ident,1)).setEnabled(index < len(siblings)-1)
+        moves=menu.addMenu(tr('层级与排序' if group=='orders' else '排序'))
+        self.action(moves,tr('上移'),lambda:self.controller.move_step(group,ident,-1)).setEnabled(index > 0)
+        self.action(moves,tr('下移'),lambda:self.controller.move_step(group,ident,1)).setEnabled(index < len(siblings)-1)
         if group == 'orders':
             parent = self.controller.item('orders',item.get('parent_id'))
-            self.action(menu,tr('提升层级'),lambda:self.controller.reparent(ident,parent.get('parent_id'),parent['id'])).setEnabled(parent is not None)
-            self.action(menu,tr('降低层级'),lambda:self.controller.reparent(ident,siblings[index-1]['id'])).setEnabled(index > 0)
-            self.action(menu,tr('移动到指定父条例…'),lambda:self.choose_parent(ident))
-            self.action(menu,tr('移动到根级'),lambda:self.controller.reparent(ident,None)).setEnabled(parent is not None)
+            self.action(moves,tr('提升层级'),lambda:self.controller.reparent(ident,parent.get('parent_id'),parent['id'])).setEnabled(parent is not None)
+            self.action(moves,tr('降低层级'),lambda:self.controller.reparent(ident,siblings[index-1]['id'])).setEnabled(index > 0)
+            self.action(moves,tr('移动到指定父条例…'),lambda:self.choose_parent(ident))
+            self.action(moves,tr('移动到根级'),lambda:self.controller.reparent(ident,None)).setEnabled(parent is not None)
         menu.addSeparator()
         colors = menu.addMenu(tr('设置颜色'))
         for label,color in zip([tr('蓝'),tr('青'),tr('绿'),tr('黄'),tr('橙'),tr('红'),tr('紫'),tr('灰')],COLORS):
@@ -750,6 +907,9 @@ class MainWindow(QMainWindow):
             self.controller.reparent(ident,tree.currentItem().data(0,Qt.UserRole))
 
     def commit(self):
+        for card in list(self.panes['text_blocks'].cards.values()):
+            if hasattr(card,'grid') and card.grid.cell_editor:
+                card.grid.finish_cell()
         widget = QApplication.focusWidget()
         if isinstance(widget,QLineEdit):
             widget.clearFocus()
@@ -760,7 +920,11 @@ class MainWindow(QMainWindow):
         self.commit()
         if not self.controller.dirty:
             return True
-        answer = QMessageBox.question(self,tr('未保存修改'),tr('当前文档有未保存修改。是否保存？'),
+        history=self.controller.history
+        moved=any(e.get('move_source') is False for e in history.entries[:history.index])
+        message=tr('当前文档有未保存修改。是否保存？')
+        if moved:message+='\n'+tr('此标签接收过跨项目移动。放弃更改不会自动还原来源，请先确认已保留所需内容。')
+        answer = QMessageBox.question(self,tr('未保存修改'),message,
             QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel,QMessageBox.Save)
         if answer == QMessageBox.Cancel:
             return False
@@ -780,7 +944,7 @@ class MainWindow(QMainWindow):
         return True
 
     def open_dialog(self):
-        path,_ = QFileDialog.getOpenFileName(self,tr('打开 Order Flow 文档'),'','Order Flow (*.ofd)',options=QFileDialog.DontUseNativeDialog)
+        path,_ = QFileDialog.getOpenFileName(self,tr('打开 Order Flow 文档'),str(dialog_directory(self.store.path)),'Order Flow (*.ofd)',options=QFileDialog.DontUseNativeDialog)
         if path:
             return self.open_path(path)
 
@@ -799,7 +963,13 @@ class MainWindow(QMainWindow):
         # Validate before creating a tab; failures leave all sessions untouched.
         candidate = Store()
         try:
-            data = self.perform_io(tr('正在打开并验证文档…'),lambda:candidate.open(path))
+            password=None
+            with Path(path).open('rb') as f:
+                if f.read(len(MAGIC))==MAGIC:
+                    if quiet:return False
+                    password,ok=QInputDialog.getText(self,'Order Flow',tr('输入文件密码'),QLineEdit.Password)
+                    if not ok:return False
+            data = self.perform_io(tr('正在打开并验证文档…'),lambda:candidate.open(path,password))
         except Exception as exc:
             if not quiet:
                 self.error(tr('无法打开文件：{v0}',v0=exc))
@@ -811,7 +981,7 @@ class MainWindow(QMainWindow):
             if record.stem in owned:
                 continue
             try:
-                recovered,_,payload = self.safety.read_recovery(record)
+                recovered,_,payload = self.safety.read_recovery(record,secret=candidate.secret)
                 matches = (Path(payload['path']).resolve() == Path(path).resolve() if payload.get('path')
                            else recovered['metadata']['document_id'] == document_id)
                 if matches:
@@ -842,7 +1012,9 @@ class MainWindow(QMainWindow):
         self.selected_card = ('orders',self.controller.selected)
         self.clock.reset()
         self.safe(lambda:self.config.recent(candidate.path))
-        if in_application_directory(candidate.path):
+        if local_tools.legacy_file(candidate.path):
+            self.statusBar().showMessage(local_tools.L('旧版项目。首次覆盖前将在同目录保留 .v1.ofd 明文原件。','Legacy project. First upgrade preserves an unencrypted .v1.ofd beside it.'),12000)
+        elif in_application_directory(candidate.path):
             self.statusBar().showMessage(tr('此文件位于软件目录内；删除软件前，请另存到文档目录或其他位置。'),10000)
         return True
 
@@ -855,7 +1027,7 @@ class MainWindow(QMainWindow):
         save_as = bool(save_as or self.tutorial_document or (self.store.path and self.store.path.suffix.lower() != '.ofd'))
         path = None
         if save_as or not self.store.path:
-            name = self.store.path.with_suffix('.ofd').name if self.store.path else (tr('教程练习.ofd') if self.tutorial_document else tr('未命名.ofd'))
+            name = self.store.path.with_suffix('.ofd').name if self.store.path else (tr('教程练习.ofd') if self.tutorial_document else (self.document_label or tr('未命名.ofd')))
             try:
                 suggested = suggested_output(name,self.store.path)
             except OSError as exc:
@@ -883,8 +1055,18 @@ class MainWindow(QMainWindow):
                           other.store.path.resolve() == target.resolve() for other in self.sessions):
             self.error(tr('此文件已在其他标签页打开，请选择其他路径。'))
             return False
+        writer=self.store
+        if save_as and self.store.history:
+            answer=QMessageBox.question(self,tr('版本历史'),
+                local_tools.L('新文件是否保留全部历史？其中可能含有已删除的信息。','Include all versions in the new file? They may contain deleted information.'),
+                QMessageBox.Yes|QMessageBox.No|QMessageBox.Cancel,QMessageBox.No)
+            if answer==QMessageBox.Cancel:return False
+            if answer==QMessageBox.No:
+                writer=Store()
+                writer.secret=self.store.secret
         try:
-            data = self.perform_io(tr('正在验证并原子保存文档…'),lambda:self.store.save(clone(self.controller.data),path,save_as,force,self.safety.backup))
+            data = self.perform_io(tr('正在验证并原子保存文档…'),lambda:writer.save(clone(self.controller.data),path,save_as,force,self.safety.backup))
+            self.store=writer
         except ConflictError:
             box = QMessageBox(self)
             box.setWindowTitle(tr('文件外部冲突'))
@@ -898,6 +1080,7 @@ class MainWindow(QMainWindow):
             if clicked == reload_button:
                 try:
                     new_store = Store()
+                    new_store.secret=self.store.secret
                     reloaded = new_store.open(self.store.path)
                     self.store = new_store
                     self.controller.load(reloaded)
@@ -922,10 +1105,12 @@ class MainWindow(QMainWindow):
         self.safe(lambda:self.config.recent(self.store.path))
         self.update_info()
         self.network.save_completed(self.session)
-        self.statusBar().showMessage(tr('已保存'),3000)
+        if self.store.legacy_copy:
+            self.statusBar().showMessage(local_tools.L('旧格式副本已保留：','Legacy copy saved: ')+str(self.store.legacy_copy),12000)
+        else:self.statusBar().showMessage(tr('已保存'),3000)
         return True
 
-    def export_markdown(self):
+    def export_markdown(self,profile=False,options=None):
         if not self.network.can_export():
             self.network.notice('房主未允许下载或导出副本。');return False
         if not self.controller.active:
@@ -952,19 +1137,19 @@ class MainWindow(QMainWindow):
                 session.store.path.resolve() == target.resolve() for session in self.sessions):
             self.error(tr('不能覆盖已打开的源文档或内置教程，请选择其他路径。'))
             return False
-        snapshot = self.network.export_snapshot()
+        snapshot = transfer.exchange_export(self.network.export_snapshot(),'md',**(options or {}))
         title = self.store.path.stem if self.store.path else (Path(self.document_label).stem if self.document_label else snapshot['metadata']['name'])
         notes_title = tr('便签')
         try:
             self.perform_io(tr('正在导出 Markdown…'),
-                lambda:write_markdown(target,render_markdown(snapshot,title,notes_title)))
+                lambda:write_markdown(target,(render_profile if profile else render_markdown)(snapshot,title,notes_title)))
         except Exception as exc:
             self.error(tr('Markdown 导出失败：{v0}',v0=exc))
             return False
         self.statusBar().showMessage(tr('Markdown 已导出；源文档的保存状态不变。'),5000)
         return True
 
-    def export_config(self):
+    def export_config(self,options=None):
         if not self.network.can_export():
             self.network.notice('房主未允许下载或导出副本。');return False
         if not self.controller.active:
@@ -991,7 +1176,7 @@ class MainWindow(QMainWindow):
                 session.store.path.resolve() == target.resolve() for session in self.sessions):
             self.error(tr('不能覆盖已打开的源文档或内置教程，请选择其他路径。'))
             return False
-        snapshot = self.network.export_snapshot()
+        snapshot = transfer.exchange_export(self.network.export_snapshot(),'toml',**(options or {}))
         try:
             self.perform_io(tr('正在导出 TOML 配置…'),
                 lambda:write_config(target,render_config(snapshot)))
@@ -1009,7 +1194,7 @@ class MainWindow(QMainWindow):
             foreground = QApplication.activeWindow()
             owned_dialog = foreground is not None and self.isAncestorOf(foreground)
             active = (self.isActiveWindow() or owned_dialog) and not self.isMinimized() and self.controller.active
-        seconds = self.clock.tick(active)
+        seconds = self.clock.tick(active and self.isVisible())
         if self.controller.active:
             if self.network.guest():self.session.network_seconds += seconds
             else:self.controller.data['metadata']['editing_seconds'] += seconds
@@ -1062,7 +1247,12 @@ class MainWindow(QMainWindow):
         restored = False
         for path in (self.safety.candidates() if paths is None else paths):
             try:
-                data,syntax,payload = self.safety.read_recovery(path)
+                try:
+                    data,syntax,payload = self.safety.read_recovery(path)
+                except Locked:
+                    password,ok=QInputDialog.getText(self,'Order Flow',tr('输入密码恢复加密草稿'),QLineEdit.Password)
+                    if not ok:continue
+                    data,syntax,payload=self.safety.read_recovery(path,password)
             except Exception as exc:
                 self.error(tr('恢复文件损坏，已保留以便检查：{v0}\n{v1}',v0=path.name, v1=exc))
                 continue
@@ -1088,6 +1278,8 @@ class MainWindow(QMainWindow):
                     self.controller.force_dirty = True
                     self.store = Store()
                     self.store.syntax = syntax
+                    self.store.secret=payload.get('_secret')
+                    self.store.history=payload.get('_history',[])
                     target = Path(payload['path']) if payload.get('path') else None
                     if target and any(other is not self.session and other.store.path and other.store.path.resolve() == target.resolve() for other in self.sessions):
                         self.document_label = target.name
@@ -1104,7 +1296,86 @@ class MainWindow(QMainWindow):
                 break
         return restored
 
+    def choose_close_behavior(self):
+        box=QMessageBox(self)
+        box.setWindowTitle('Order Flow')
+        box.setText(tr('点击窗口 × 时怎么做？'))
+        box.setInformativeText(tr('收至托盘后，软件会在后台运行，联机会话保持连接。点击托盘图标恢复窗口，右键可退出。')
+                               + '\n\n' + tr('将记住你的选择。可在「设置 → 偏好设置 → 保存」中更改。'))
+        tray=box.addButton(tr('收至托盘'),QMessageBox.AcceptRole)
+        quit_button=box.addButton(tr('直接退出'),QMessageBox.ActionRole)
+        cancel=box.addButton(tr('取消'),QMessageBox.RejectRole)
+        box.setDefaultButton(tray)
+        box.setEscapeButton(cancel)
+        box.exec()
+        clicked=box.clickedButton()
+        if clicked is tray:return 'tray'
+        if clicked is quit_button:return 'quit'
+        return 'cancel'
+
+    def hide_in_tray(self):
+        if not self.config.get('close_to_tray') or not QSystemTrayIcon.isSystemTrayAvailable():
+            return False
+        if self.tray is None:
+            icon=self.windowIcon()
+            if icon.isNull():
+                icon=self.style().standardIcon(QStyle.SP_ComputerIcon)
+            if icon.isNull():
+                return False
+            self.tray=QSystemTrayIcon(icon,self)
+            self.tray.setToolTip('Order Flow')
+            menu=QMenu(self)
+            self.action(menu,tr('恢复窗口'),self.restore_from_tray)
+            menu.addSeparator()
+            self.action(menu,tr('退出软件'),self.exit_app)
+            self.tray.setContextMenu(menu)
+            self.tray.activated.connect(self.tray_activated)
+        self.tray.show()
+        if not self.tray.isVisible():
+            return False
+        if not self.config.get('tray_choice_seen'):
+            choice=self.choose_close_behavior()
+            if choice!='tray':
+                self.tray.hide()
+                if choice=='cancel':
+                    return True  # Keep the main window open and ignore the close event.
+            self.config.values.update(tray_choice_seen=True,close_to_tray=choice=='tray')
+            self.safe(self.config.save)
+            if choice=='quit':
+                return False  # Continue through the normal unsaved-document checks.
+        self.commit()
+        self.network_peek.cancel()
+        self.record_time(False)
+        self.hide()
+        return True
+
+    def tray_activated(self,reason):
+        if reason in (QSystemTrayIcon.Trigger,QSystemTrayIcon.DoubleClick):
+            self.restore_from_tray()
+
+    def restore_from_tray(self):
+        if self.tray:
+            self.tray.hide()
+        if self.isMinimized():
+            self.setWindowState(self.windowState() & ~Qt.WindowMinimized)
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
+    def exit_app(self):
+        # Restore first so the save prompt and a cancelled exit are always visible.
+        if not self.isVisible() or self.isMinimized():
+            self.restore_from_tray()
+        self.exiting=True
+        try:
+            return self.close()
+        finally:
+            self.exiting=False
+
     def closeEvent(self,event):
+        if not self.exiting and self.isVisible() and not QApplication.instance().isSavingSession() and self.hide_in_tray():
+            event.ignore()
+            return
         original = self.session
         self.closing_documents = True
         try:
@@ -1137,6 +1408,8 @@ class MainWindow(QMainWindow):
         for session in self.sessions:
             self.safe(lambda key=session.recovery_key:self.safety.clear(key))
         self.record_time(False)
+        if self.tray:
+            self.tray.hide()
         self.network.stop()
         self.timer.stop()
         event.accept()

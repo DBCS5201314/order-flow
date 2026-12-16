@@ -36,6 +36,8 @@ class NetworkCoordinator(QObject):
         self.members={};self.locks={};self.presences={};self.mode='view';self.allow_export=False
         self.actions={};self.applying=False;self.draft=None;self.last_invite='';self.last_name=''
         self.show_positions=True;self.last_error=''
+        self.table_edits=set()
+        self.table_releases=set()
         self.edit_draft=None
         self.unread=set();self.chat_messages=[];self.chat_unread=0;self.host_saved=None
         self.publish_timer=QTimer(self);self.publish_timer.setSingleShot(True);self.publish_timer.setInterval(100)
@@ -243,6 +245,24 @@ class NetworkCoordinator(QObject):
         else:self.notice('未能取得编辑权，卡片可能已被其他成员占用。')
         self.refresh_cards()
 
+    def finish_table(self,session,ident):
+        if session is not self.session:return
+        key=('text_blocks',ident)
+        if key not in self.table_edits:return
+        self.table_edits.discard(key)
+        self.table_releases.add(key)
+        self.flush_table_releases()
+
+    def flush_table_releases(self):
+        # A busy host may defer a patch while saving. Keep the lease until ack.
+        for key in tuple(self.table_releases):
+            if self.client and any((p.get('group'),p.get('card'))==key for p in self.client.pending.values()):
+                continue
+            self.table_releases.discard(key)
+            self.release(*key)
+            if self.client and self.locks.get(key)==self.ident:
+                self.locks.pop(key,None)
+
     def release_later(self,session,group,ident):
         def release():
             if session is not self.session:return
@@ -253,6 +273,7 @@ class NetworkCoordinator(QObject):
         QTimer.singleShot(0,release)
 
     def release(self,group,ident):
+        if (group,ident) in self.table_edits or (group,ident) in self.table_releases:return
         if self.locks.get((group,ident))!=self.ident:return
         if self.host:self.host.unlock(self.ident,group,ident)
         elif self.client and self.client.ready:self.client.send(dict(type='unlock',group=group,card=ident))
@@ -312,6 +333,7 @@ class NetworkCoordinator(QObject):
             item=next((x for x in data[command['group']] if x['id']==command['card']),None)
             if item:assign(item,command['field'],command['value'])
         self.apply_data(data,guest=True,baseline=baseline)
+        self.flush_table_releases()
         if not self.client.pending and not self.client.rejected:self.edit_draft=None
         self.refresh()
 
@@ -347,13 +369,18 @@ class NetworkCoordinator(QObject):
                     elif card.editor:card.editor.setFocus()
         else:
             for group in GROUPS:
+                previous={x['id']:x for x in old[group]}
                 for item in data[group]:
                     card=self.w.panes[group].cards.get(item['id'])
                     if card is None:continue
-                    if item.get('color')!=next((x.get('color') for x in old[group] if x['id']==item['id']),None):
+                    if item.get('color')!=previous[item['id']].get('color'):
                         self.w.capture_editors();self.w.panes[group].replace_card(item['id']);continue
                     card.label.full=item['name'];card.label.setToolTip(item['name'])
                     card.label.setText(card.label.fontMetrics().elidedText(item['name'],Qt.ElideRight,card.label.width()))
+                    if hasattr(card,'grid') and previous[item['id']]['content']!=item['content']:
+                        from app.storage.structured import grid_rows
+                        card.grid.interrupted()
+                        card.grid.set_rows(grid_rows(item['content']))
                     if card.editor and card.editor.toPlainText()!=item['content']:
                         cursor=card.editor.textCursor();position=cursor.position();anchor=cursor.anchor();scroll=card.editor.verticalScrollBar().value()
                         with QSignalBlocker(card.editor):card.editor.setPlainText(item['content'])
@@ -378,6 +405,7 @@ class NetworkCoordinator(QObject):
             if self.has_draft():
                 self.draft=clone(self.draft or self.edit_draft or self.session.controller.data)
                 self.w.safe(lambda:self.w.safety.write_recovery(self.draft,self.session.store,self.session.recovery_key))
+        self.table_edits.clear();self.table_releases.clear()
         self.actions.clear();self.notice('连接已中断，已保留当前内容和未同步修改。重新加入会打开新标签。');self.refresh()
 
     def stop(self,flush=True):
@@ -404,6 +432,7 @@ class NetworkCoordinator(QObject):
                 session.network_draft=clone(self.draft or session.controller.data) if self.has_draft() else None
             self.client=None;client.stop();client.deleteLater()
         self.unread.clear();self.chat_messages.clear();self.chat_unread=0;self.host_saved=None
+        self.table_edits.clear();self.table_releases.clear()
         self.session=None;self.members={};self.locks={};self.presences={};self.actions={};self.draft=None;self.edit_draft=None
         self.refresh()
 
@@ -459,6 +488,9 @@ class NetworkCoordinator(QObject):
                 self.client.edit(group,ident,field,before,after)
         history.index+=1 if redo else -1;history.barrier();c.changed.emit('structure')
         if self.host:self.publish()
+        if entry['kind']=='field' and item.get('of_table') and field!='editor_height':
+            self.table_releases.add((group,ident))
+            self.flush_table_releases()
 
     def position_changed(self,card):
         if card.session is not self.session or card.editor is None or not card.editor.hasFocus():return
@@ -507,7 +539,8 @@ class NetworkCoordinator(QObject):
                 parent=c.item('orders',parent['parent_id']);parent['expanded']=True
             c.selected=order_id
         self.w.render()
-        card=self.w.panes[group].cards.get(card_id)
+        pane=self.w.panes[group]
+        card=pane.ensure_order(card_id) if group=='orders' else pane.cards.get(card_id)
         if card:
             if group!='orders':self.w.panes[group].scroll.ensureWidgetVisible(card)
             elif card_id in self.w.panes['orders'].nodes:self.w.panes['orders'].tree.scrollToItem(self.w.panes['orders'].nodes[card_id])
@@ -566,9 +599,7 @@ class NetworkCoordinator(QObject):
         if not hasattr(self.w,'panes'):return
         for pane in self.w.panes.values():
             for card in pane.cards.values():self.configure_card(card)
-        for group,pane in self.w.panes.items():
-            pane.plus.setEnabled(self.structuring() and self.w.controller.active
-                and (group!='text_blocks' or self.w.controller.selected is not None))
+        for pane in self.w.panes.values():pane.update_actions()
 
     def configure_card(self,card):
         bound=self.bound(card.session);current=card.session is self.session
@@ -583,6 +614,14 @@ class NetworkCoordinator(QObject):
             card.plus.setEnabled(True);card.handle.setEnabled(True)
             if card.editor:card.editor.setReadOnly(False)
             card.name_edit.setReadOnly(False)
+        if hasattr(card,'grid'):
+            can_edit=not bound or (self.editing(card.session) and owner in (None,self.ident))
+            card.edit_table.setEnabled(can_edit)
+            other=self.members.get(owner) if current and owner and owner!=self.ident else None
+            card.edit_table.setText(tr('编辑中') if other else tr('放大编辑'))
+            card.edit_table.setToolTip(tr('此卡片正在由 {v0} 编辑。',v0=other['name']) if other else '')
+            if bound and card.grid.cell_editor and not editable:
+                card.grid.interrupted()
         if hasattr(card,'unread_label'):
             card.unread_label.setVisible(current and (card.group,card.ident) in self.unread)
             card.unread_label.setToolTip(tr('有其他成员的未读修改'))

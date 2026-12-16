@@ -1,21 +1,20 @@
 {
-  "version": "2.2.4",
-  "project_format": 1,
+  "version": "3.0.0rc1",
+  "project_format": 2,
   "network_protocol": 3,
   "tests_linux_cpython": {
     "3.12": {
-      "tests": 324,
+      "tests": 411,
       "errors": 0,
       "failures": 0,
-      "skipped": 0,
-      "seconds": 131.276
+      "skipped": 0
     }
   },
   "linux_smoke": {
-    "after": {
+    "gui": {
       "status": "passed",
-      "frozen": false,
-      "version": "2.2.4",
+      "frozen": true,
+      "version": "3.0.0rc1",
       "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
       "checks": [
         "native-window",
@@ -38,78 +37,9 @@
         "f8-release-status-peek"
       ]
     },
-    "foldergui": {
+    "lan": {
       "status": "passed",
-      "frozen": true,
-      "version": "2.2.4",
-      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-      "checks": [
-        "native-window",
-        "unicode-save-reopen",
-        "three-panes",
-        "live-zh-en-switch",
-        "preferences-i18n",
-        "user-content-preserved",
-        "first-run-tutorial",
-        "bilingual-tutorial-resources",
-        "multiple-documents",
-        "tab-switch-data-preserved",
-        "markdown-export",
-        "toml-config-export",
-        "english-first-launch",
-        "reopen-previous-tabs",
-        "offline-tutorial-expand-save-section-stable",
-        "room-guide-en-zh",
-        "reset-connect-translation",
-        "f8-release-status-peek"
-      ]
-    },
-    "foldernetwork": {
-      "status": "passed",
-      "version": "2.2.4",
-      "frozen": true,
-      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-      "checks": [
-        "pinned-TLS",
-        "password-auth",
-        "three-members",
-        "exclusive-card-locks",
-        "parallel-edits",
-        "server-readonly-permissions",
-        "authenticated-room-chat",
-        "host-save-status",
-        "administrator-structure-in-readonly"
-      ]
-    },
-    "singlegui": {
-      "status": "passed",
-      "frozen": true,
-      "version": "2.2.4",
-      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-      "checks": [
-        "native-window",
-        "unicode-save-reopen",
-        "three-panes",
-        "live-zh-en-switch",
-        "preferences-i18n",
-        "user-content-preserved",
-        "first-run-tutorial",
-        "bilingual-tutorial-resources",
-        "multiple-documents",
-        "tab-switch-data-preserved",
-        "markdown-export",
-        "toml-config-export",
-        "english-first-launch",
-        "reopen-previous-tabs",
-        "offline-tutorial-expand-save-section-stable",
-        "room-guide-en-zh",
-        "reset-connect-translation",
-        "f8-release-status-peek"
-      ]
-    },
-    "singlenetwork": {
-      "status": "passed",
-      "version": "2.2.4",
+      "version": "3.0.0rc1",
       "frozen": true,
       "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
       "checks": [
@@ -125,11 +55,7 @@
       ]
     }
   },
-  "regression": {
-    "windows_2.2.3_python314": "324 passed. Single EXE failed combined tab count / active file path assertion at smoke.py:126. Windows cause not independently confirmed.",
-    "reproduction": "Aliased TMPDIR on Linux reproduced the same assertion with 2.2.3, passed with 2.2.4. Compare file identity and document ID separately from tab count and text.",
-    "runtime": "Linux Python 3.14 source and diagnostic onefile, Python 3.12 onedir. Windows rerun pending."
-  },
-  "windows_exe_built_here": false,
-  "macos_built_here": false
+  "windows": "Not verified for RC 1. Run the Windows EXE workflow on the candidate branch.",
+  "macos": "Not verified for RC 1.",
+  "scope": "Linux x86_64 Qt offscreen. Frozen Linux package, local loopback only. No physical multi-machine or security audit."
 }

@@ -5,6 +5,8 @@ import os
 import shutil
 from uuid import uuid4
 from app.storage.toml_store import serialize, parse
+from app.storage.container import seal,unlock,decode,encode
+import base64
 
 
 class Safety:
@@ -49,8 +51,12 @@ class Safety:
         temp = path.with_suffix('.tmp')
         payload = dict(toml=serialize(data, store.syntax), path=str(store.path) if store.path else None,
                        signature=store.signature, recovered_at=datetime.now().astimezone().isoformat())
-        with temp.open('w', encoding='utf-8') as f:
-            json.dump(payload, f, ensure_ascii=False)
+        if store.history:
+            payload.pop('toml')
+            payload['archive']=base64.b64encode(encode(data,store.history,store.syntax,None)).decode()
+        raw=seal(json.dumps(payload,ensure_ascii=False).encode(),store.secret)
+        with temp.open('wb') as f:
+            f.write(raw)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp, path)
@@ -59,9 +65,15 @@ class Safety:
     def candidates(self):
         return sorted(self.recovery_dir.glob('*.json'))
 
-    def read_recovery(self, path):
-        payload = json.loads(path.read_text(encoding='utf-8'))
-        data, syntax = parse(payload['toml'])
+    def read_recovery(self, path,password=None,secret=None):
+        raw,key=unlock(path.read_bytes(),password,secret)
+        payload=json.loads(raw)
+        if 'archive' in payload:
+            data,syntax,versions,_=decode(base64.b64decode(payload.pop('archive')))
+            payload['_history']=versions
+        else:
+            data,syntax=parse(payload['toml'])
+        if key:payload['_secret']=key
         return data, syntax, payload
 
     def clear(self, ident):

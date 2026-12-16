@@ -20,15 +20,24 @@ class Plus(QToolButton):
     def __init__(self):
         super().__init__()
         self.setText('＋')
-        bind(self,'toolTip','左键添加 / 右键删除')
+        self.right_pressed=False
         self.setFocusPolicy(Qt.NoFocus)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.RightButton:
-            self.remove.emit()
+            self.right_pressed=True
             event.accept()
         else:
             super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self,event):
+        if event.button()!=Qt.RightButton:
+            return super().mouseReleaseEvent(event)
+        armed=self.right_pressed
+        self.right_pressed=False
+        event.accept()
+        if armed and self.rect().contains(event.position().toPoint()):
+            self.remove.emit()
 
     def contextMenuEvent(self, event):
         event.accept()
@@ -100,7 +109,7 @@ class Handle(QLabel):
 
 class NameLabel(QLabel):
     rename = Signal()
-    select = Signal()
+    select = Signal(object)
 
     def __init__(self, text):
         super().__init__()
@@ -116,7 +125,7 @@ class NameLabel(QLabel):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            self.select.emit()
+            self.select.emit(event.modifiers())
             event.accept()
             return
         super().mousePressEvent(event)
@@ -139,6 +148,10 @@ class Editor(QPlainTextEdit):
         self.horizontalScrollBar().valueChanged.connect(self._keep_horizontal_origin)
         self.cursorPositionChanged.connect(lambda:self.card.window_ref.network.position_changed(self.card))
         self.selectionChanged.connect(lambda:self.card.window_ref.network.position_changed(self.card))
+
+    def apply_typography(self,config,p):
+        self.setFont(QFont(config.get('body_font'),config.get('body_size')))
+        self.setStyleSheet(f'background:{p["editor"]}; color:{p["ink"]}; border:0; font-family:"{config.get("body_font")}"; font-size:{config.get("body_size")}pt;')
 
     def _keep_horizontal_origin(self,value):
         # Qt can report a few pixels of horizontal range for wrapped text on
@@ -281,12 +294,12 @@ class HeightGrip(QLabel):
         if QWidget.mouseGrabber() is self:
             self.releaseMouse()
         self.card.controller.update(self.card.group,self.card.ident,'editor_height',None)
-        self.card.schedule_height(force=True)
+        self.card.reset_auto_height()
         event.accept()
 
 
 class Card(QWidget):
-    def __init__(self, window, group, item):
+    def __init__(self, window, group, item, *, has_children=None):
         super().__init__()
         self.window_ref, self.group, self.ident = window, group, item['id']
         self.controller = window.controller
@@ -307,7 +320,7 @@ class Card(QWidget):
         color = item.get('color',p['card'])
         ink = contrast(color) if 'color' in item else p['text']
         selected = window.selected_card == (group,self.ident) or (group == 'orders' and window.controller.selected == self.ident)
-        self.setStyleSheet(card_style(config,color,selected))
+        self.setStyleSheet(self.card_css(color,selected))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(2,2,2,2)
         layout.setSpacing(0)
@@ -337,8 +350,23 @@ class Card(QWidget):
         self.plus = Plus()
         self.plus.setFixedSize(30,30)
         self.plus.setStyleSheet(f"QToolButton {{color:{ink}; background:transparent; border:1px solid {mix(color,ink,.22)}; font-size:16pt; padding:0;}} QToolButton:hover {{background:{mix(color,ink,.10)}; border:1px solid {ink};}}")
+        def confirm_delete():
+            if window.session is self.session:
+                window.delete_card(group,self.ident,require_confirmation=True)
+        if group=='orders':
+            hint='左键添加子条例，右键确认删除当前条例及其内容'
+        elif group=='notes':
+            hint='左键在下方插入便签，右键确认删除此便签'
+        elif item.get('of_image'):
+            hint='左键在下方插入文本框，右键确认删除此图片'
+        elif item.get('of_table'):
+            hint='左键在下方插入文本框，右键确认删除此表格'
+        else:
+            hint='左键在下方插入文本框，右键确认删除此文本框'
         self.plus.clicked.connect(lambda:window.add_card(group,self.ident))
-        self.plus.remove.connect(lambda:window.delete_card(group,self.ident))
+        self.plus.remove.connect(confirm_delete)
+        bind(self.plus,'toolTip',hint)
+        bind(self.plus,'accessibleName',hint)
         self.arrow = QToolButton()
         self.arrow.setArrowType(Qt.DownArrow if item['expanded'] else Qt.RightArrow)
         self.arrow.setFixedSize(30,30)
@@ -346,20 +374,40 @@ class Card(QWidget):
         self.arrow.setFocusPolicy(Qt.NoFocus)
         bind(self.arrow,'toolTip','展开 / 收起')
         self.arrow.clicked.connect(lambda:self.controller.expand(group,self.ident,not self.controller.item(group,self.ident)['expanded']))
-        if group == 'orders' and not any(x.get('parent_id') == self.ident for x in window.controller.data['orders']):
-            self.arrow.setEnabled(False)
+        if group == 'orders':
+            if has_children is None:
+                has_children = any(x.get('parent_id') == self.ident for x in self.controller.data['orders'])
+            self.arrow.setEnabled(has_children)
         for widget, stretch in [(self.handle,0),(self.label,1),(self.name_edit,1),(self.unread_label,0),(self.presence_label,0),(self.plus,0),(self.arrow,0)]:
             row.addWidget(widget,stretch,Qt.AlignVCenter)
         layout.addWidget(self.header)
-        if group != 'orders' and item['expanded']:
+        grid_data=None
+        if group=='text_blocks' and item.get('of_table') is True:
+            from app.views.local_tools import Grid,edit_grid,grid_rows
+            try:grid_data=grid_rows(item['content'])
+            except ValueError:pass
+        if group=='text_blocks' and item.get('of_image') is True and item['expanded']:
+            from app.views.transfer import image_card
+            image_card(self,item,layout,header_height(config))
+        elif grid_data and item['expanded']:
+            self.grid=Grid(grid_data,False,self)
+            self.grid.setStyleSheet(f'QTableWidget {{background:{p["editor"]}; color:{p["ink"]}; border:0;}} QHeaderView::section {{background:{color}; color:{ink};padding:4px;}}')
+            self.grid.setFixedHeight(min(285,40+max(1,len(grid_data)-1)*self.grid.verticalHeader().defaultSectionSize()))
+            self.edit_table=QToolButton()
+            self.edit_table.setText(tr('放大编辑'))
+            self.edit_table.setStyleSheet(f'color:{ink}; background:transparent; border:0; padding:2px;')
+            self.edit_table.clicked.connect(lambda:window.safe(lambda:edit_grid(window,self.ident)))
+            layout.addWidget(self.grid)
+            layout.addWidget(self.edit_table,0,Qt.AlignHCenter)
+            self.fit_grid()
+        elif group != 'orders' and item['expanded']:
             self.editor = Editor(self)
             self.editor.document().setDocumentMargin(2)
-            self.editor.setFont(QFont(config.get('body_font'),config.get('body_size')))
             self.editor.setLineWrapMode(QPlainTextEdit.WidgetWidth)
             self.editor.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
             self.editor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             self.editor.setPlainText(item['content'])
-            self.editor.setStyleSheet(f'background:{p["editor"]}; color:{p["ink"]}; border:0; font-family:"{config.get("body_font")}"; font-size:{config.get("body_size")}pt;')
+            self.editor.apply_typography(config,p)
             if 'editor_height' not in item:
                 self.editor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             height = max(self.minimum_editor_height(),item.get('editor_height',2*self.editor.fontMetrics().lineSpacing()+12))
@@ -386,12 +434,23 @@ class Card(QWidget):
             self.setFixedHeight(header_height(config)+8)
         window.network.configure_card(self)
 
+    def fit_grid(self):
+        self.setFixedHeight(header_height(self.window_ref.config)+self.grid.height()+self.edit_table.sizeHint().height()+12)
+
+    def card_css(self,color,selected):
+        w=self.window_ref
+        selected=selected or (self.group==self.session.selected_card[0] and self.ident in self.session.marked)
+        style=card_style(w.config,color,selected,self._hovered)
+        if w.clips.source is self.session and (self.group,self.ident) in w.clips.cut_ids:
+            style=style.replace('2px solid','2px dashed')
+        return style
+
     def repaint_style(self):
         item = self.controller.item(self.group,self.ident)
         if item is None:
             return
         selected = self.window_ref.selected_card == (self.group,self.ident) or (self.group == 'orders' and self.controller.selected == self.ident)
-        style = card_style(self.window_ref.config,item.get('color',palette(self.window_ref.config)['card']),selected,self._hovered)
+        style = self.card_css(item.get('color',palette(self.window_ref.config)['card']),selected)
         if style != self.styleSheet():
             self.setStyleSheet(style)
 
@@ -414,11 +473,28 @@ class Card(QWidget):
         self.controller.update(self.group,self.ident,'content',text)
         self.schedule_height()
 
-    def schedule_height(self, *args, force=False):
+    def refresh_body_font(self,config,colors):
+        if self.editor is None:return
+        item=self.controller.item(self.group,self.ident)
+        if not item:return
+        self.editor.apply_typography(config,colors)
+        if 'editor_height' in item:
+            height=max(self.minimum_editor_height(),item['editor_height'])
+            self.editor.setFixedHeight(height)
+            self.set_height(height)
+        else:
+            self.schedule_height()
+
+    def reset_auto_height(self):
+        # Explicit user action: consume any queued fit now. A subsequent
+        # viewport width change still schedules the usual coalesced pass.
+        self.height_timer.stop()
+        self._height_signature = None
+        self.fit_editor_height()
+
+    def schedule_height(self, *args):
         if self.editor is None or self._fitting_height or self.session.closed:
             return
-        if force:
-            self._height_signature = None
         # Leave the event loop time for paint/input and coalesce repeated layout
         # notifications. Never restart a zero-delay timer from its own fitting.
         if not self.height_timer.isActive():
@@ -493,19 +569,15 @@ class Card(QWidget):
 
     def mousePressEvent(self,event):
         if event.button() == Qt.LeftButton:
-            self.select()
+            self.select(event.modifiers())
         super().mousePressEvent(event)
 
-    def select(self):
+    def select(self,modifiers=Qt.NoModifier):
         if self.session is not self.window_ref.session or self.session.closed:
             return
         self.window_ref.network.mark_read(self.group,self.ident)
         self.setFocus()
-        self.window_ref.selected_card = (self.group,self.ident)
-        if self.group == 'orders':
-            self.controller.select(self.ident)
-        else:
-            self.window_ref.refresh_selection()
+        self.window_ref.clips.choose(self.group,self.ident,modifiers)
 
     def rename(self):
         if not self.window_ref.network.acquire(self,rename=True):return
@@ -537,6 +609,8 @@ class Card(QWidget):
         if obj == self.editor and event.type() in (QEvent.FocusIn,QEvent.MouseButtonPress):
             self.window_ref.network.mark_read(self.group,self.ident)
         if obj == self.editor and event.type() == QEvent.FocusIn:
+            self.window_ref.clear_other_selections(self)
+            self.window_ref.session.marked.clear()
             self.window_ref.selected_card = (self.group,self.ident)
             self.window_ref.refresh_selection()
             self.window_ref.network.acquire(self)
@@ -550,6 +624,6 @@ class Card(QWidget):
         if event.key() == Qt.Key_F2:
             self.rename()
         elif event.key() == Qt.Key_Delete:
-            self.window_ref.delete_card(self.group,self.ident)
+            self.window_ref.delete_selected()
         else:
             super().keyPressEvent(event)

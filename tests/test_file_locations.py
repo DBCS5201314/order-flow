@@ -99,3 +99,31 @@ def test_directory_failure_reports_error_without_changing_document(window,tmp_pa
     monkeypatch.setattr('app.views.main_window.suggested_output',fail)
     for command in [w.save,w.export_config,w.export_markdown]:assert not command()
     assert len(messages)==3 and w.controller.data==before and w.store.path is None
+
+
+def test_first_open_and_import_start_outside_application(tmp_path,qtbot,monkeypatch):
+    from app.views.transfer import Transfer,add_picture
+    application=tmp_path/'App'
+    application.mkdir()
+    monkeypatch.chdir(application)
+    monkeypatch.setattr(locations,'application_directories',lambda:[application])
+    w=MainWindow(Config(tmp_path/'cfg'),False)
+    qtbot.addWidget(w,before_close_func=lambda obj:setattr(obj.controller,'saved',deepcopy(obj.controller.data)))
+    calls=[]
+    monkeypatch.setattr(QFileDialog,'getOpenFileName',lambda *a,**k:calls.append(Path(a[2])) or ('',''))
+    w.open_dialog()
+    w.open_tutorial('zh_CN')
+    w.open_dialog()
+    Transfer(w).run()
+    Transfer(w,False,'toml').run()
+    add_picture(w)
+    assert calls==[tmp_path/'Documents'/'Order Flow']*5
+    assert calls[0].is_dir()
+    w.store.path=application/'example.ofd'
+    w.open_dialog()
+    assert calls[-1]==calls[0]
+    folder=tmp_path/'My Projects'
+    folder.mkdir()
+    w.store.path=folder/'my.ofd'
+    w.open_dialog()
+    assert calls[-1]==folder

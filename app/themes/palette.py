@@ -94,15 +94,17 @@ def stylesheet(config):
     icon_root = Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[2]))/'assets/icons'
     close_icon = (icon_root/('tab-close-light.svg' if contrast(p['top'])=='#FFFFFF' else 'tab-close-dark.svg')).as_posix()
     return f'''
+    QLabel#shortcutHeading {{ background:{p['top']}; color:{p['heading']}; font-weight:bold; border-radius:5px; padding:5px 9px; }}
+    QLabel#shortcutKey {{ background:{p['editor']}; color:{p['ink']}; border:1px solid {p['border']}; border-radius:5px; padding:2px 7px; }}
     QWidget#settingsPage {{ background:{p['window']}; }}
     QComboBox QAbstractItemView, QFileDialog QAbstractItemView {{ background:{p['editor']}; color:{p['ink']}; selection-background-color:{p['selected']}; selection-color:{contrast(p['selected'])}; }}
     QMainWindow, QDialog {{ background:{p['window']}; color:{p['heading']}; }}
     QWidget {{ font-family:"{config.get('ui_font')}"; font-size:{config.get('ui_size')}pt; }}
     QLabel, QCheckBox, QGroupBox {{ color:{p['heading']}; }}
     QWidget#topBar {{ background:{p['top']}; border:1px solid {p['border']}; border-radius:10px; }}
-    QMenuBar {{ background:transparent; color:{p['heading']}; font-size:14pt; padding:3px; spacing:8px; }}
-    QMenuBar::item {{ background:{p['top']}; border:1px solid {p['border']}; border-radius:7px; padding:8px 18px; margin:1px 3px; }}
-    QMenuBar::item:selected, QMenuBar::item:pressed {{ background:{hover}; border:1px solid {p['button']}; padding:8px 18px; }}
+    QMenuBar {{ background:transparent; color:{p['heading']}; font-size:14pt; padding:3px; spacing:4px; }}
+    QMenuBar::item {{ background:{p['top']}; border:1px solid {p['border']}; border-radius:7px; padding:7px 10px; margin:1px 3px; }}
+    QMenuBar::item:selected, QMenuBar::item:pressed {{ background:{hover}; border:1px solid {p['button']}; padding:7px 10px; }}
     QMenu {{ background:{p['top']}; color:{p['heading']}; border:1px solid {p['border']}; padding:5px; }}
     QMenu::item {{ padding:7px 24px; border:1px solid transparent; border-radius:4px; }}
     QMenu::item:selected {{ background:{hover}; border:1px solid {p['border']}; }}
@@ -110,7 +112,7 @@ def stylesheet(config):
     QPushButton:hover, QToolButton:hover {{ background:{hover}; border:1px solid {p['button']}; }}
     QPushButton:pressed, QToolButton:pressed {{ background:{p['card']}; }}
     QPushButton:disabled, QToolButton:disabled {{ color:{p['border']}; }}
-    QToolButton#connectButton {{ font-size:14pt; padding:6px 16px; border-radius:7px; }}
+    QToolButton#connectButton, QToolButton#versionButton {{ font-size:12pt; padding:6px 7px; border-radius:7px; }}
     QScrollArea, QTreeWidget {{ background:transparent; border:0; outline:0; }}
     QTreeWidget::item, QTreeWidget::item:selected, QTreeWidget::item:focus {{ border:0; padding:0; background:transparent; outline:0; }}
     QTreeWidget::branch {{ background:transparent; image:none; border-image:none; }}

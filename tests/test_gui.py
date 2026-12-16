@@ -274,3 +274,42 @@ def test_body_and_title_font_settings_reach_real_widgets(window,qtbot):
     card = w.panes['text_blocks'].cards[x]
     assert card.editor.font().pointSize() == 18
     assert card.label.font().pointSize() == 20
+
+
+@pytest.mark.parametrize('group',['notes','text_blocks','orders'])
+def test_plus_confirm_even_if_empty(window,qtbot,monkeypatch,group):
+    from PySide6.QtCore import QPoint
+    w=window
+    w.config.values.update(confirm_empty=False,confirm_delete=False)
+    c=w.controller
+    parent=c.add('orders') if group=='text_blocks' else None
+    ident=c.add(group,parent,name='sample')
+    flush(qtbot)
+    plus=w.panes[group].cards[ident].plus
+    assert '右键确认删除' in plus.toolTip()
+    prompts=[]
+    monkeypatch.setattr(QMessageBox,'question',lambda *args:prompts.append(args) or QMessageBox.No)
+    qtbot.mousePress(plus,Qt.RightButton)
+    assert not prompts
+    qtbot.mouseRelease(plus,Qt.RightButton,pos=QPoint(-8,-8))
+    assert not prompts
+    qtbot.mouseClick(plus,Qt.RightButton)
+    assert len(prompts)==1 and 'sample' in prompts[0][2] and prompts[0][-1]==QMessageBox.No
+    assert c.item(group,ident) and len(c.data[group])==1
+    w.switch_language('en')
+    flush(qtbot)
+    assert 'Right-click' in w.panes[group].cards[ident].plus.toolTip()
+
+
+def test_text_plus_still_inserts_immediately_below(window,qtbot):
+    c=window.controller
+    order=c.add('orders')
+    first=c.add('text_blocks',order)
+    last=c.add('text_blocks',order)
+    flush(qtbot)
+    plus=window.panes['text_blocks'].cards[first].plus
+    assert '在下方插入文本框' in plus.toolTip()
+    qtbot.mouseClick(plus,Qt.LeftButton)
+    flush(qtbot)
+    ids=[x['id'] for x in c.data['text_blocks']]
+    assert len(ids)==3 and ids[0]==first and ids[-1]==last

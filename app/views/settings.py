@@ -1,12 +1,64 @@
+from app.services.file_locations import dialog_directory
 from copy import deepcopy
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Signal, Qt, QTimer, QSignalBlocker
 from PySide6.QtGui import QColor, QFont, QPixmap, QIcon
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QTabWidget,QWidget,QFormLayout,
     QComboBox,QSpinBox,QCheckBox,QLineEdit,QPushButton,QDialogButtonBox,QColorDialog,QFontComboBox,
     QLabel,QScrollArea,QFileDialog)
 from app.services.config import DEFAULTS
-from app.themes.palette import PRESETS, BLUE, LABELS, palette
+from app.themes.palette import PRESETS, LABELS, palette, panel_colors
 from app.services.i18n import tr, bind, retranslate, set_language, EN
+
+
+SHORTCUT_GROUPS = (
+    ('文件与标签页', (
+        ('Ctrl+N', '在新标签页新建项目'),
+        ('Ctrl+O', '打开 .ofd 项目'),
+        ('Ctrl+S', '保存当前项目'),
+        ('Ctrl+Shift+S', '另存为新文件'),
+        ('Ctrl+Shift+I', '打开导入与导出，预选导入为新项目'),
+        ('Ctrl+Shift+E', '打开导出窗口，默认选择 Markdown，可切换到 TOML'),
+        ('Ctrl+W', '关闭当前标签页'),
+        ('Alt+F4', '退出软件。窗口 × 则按托盘设置处理'),
+    )),
+    ('条例与卡片', (
+        ('Ctrl+Shift+P', '在当前条例下添加图片（离线）'),
+        ('Ctrl+Shift+T', '添加表格（联机时限房主和管理员）'),
+        ('Ctrl+C', '单击标题后复制整张卡片。条例连同子项一起复制，可跨标签粘贴'),
+        ('Ctrl+X', '标记剪切，粘贴成功后才移动。跨标签移动后请保存两个项目'),
+        ('Ctrl+V', '在目标条例后粘贴为同级。也可粘贴文本、图片或表格'),
+        ('Ctrl+Shift+V', '粘贴为选中条例的子级'),
+        ('Ctrl+A', '全选当前栏可见卡片'),
+        ('Ctrl / Shift', '单击标题多选或连续选择，Esc 取消剪切和多选'),
+        ('Ctrl+Z', '撤销跨标签移动时，请保留两边标签并先撤销之后的修改'),
+        ('Ctrl+D', '同级复制当前条例，自动编号，包含子条例和全部卡片'),
+        ('F2', '重命名选中的卡片（先离开文字输入框）'),
+        ('Enter', '确认重命名'),
+        ('Esc', '取消重命名或拖动'),
+        ('Delete', '删除选中卡片。在输入框中仅删除文字'),
+    )),
+    ('图片预览', (
+        ('+ / -', '缩放图片，也可滚动鼠标滚轮，按住左键拖动查看细节'),
+        ('0 / 1', '适应窗口 / 原图 100%。双击图片可切换'),
+        ('F11 / Esc', '切换全屏 / 退出全屏或关闭预览'),
+    )),
+    ('文字与表格', (
+        ('Ctrl+Z', '撤销'),
+        ('Ctrl+Y / Ctrl+Shift+Z', '重做'),
+        ('Ctrl+C / Ctrl+X', '复制 / 剪切选中文字'),
+        ('F2 / Enter', '表格内编辑单元格，Enter 确认，Esc 取消'),
+        ('Tab / Shift+Tab', '编辑时确认并移到右侧或左侧单元格'),
+        ('Alt+Enter', '在单元格内换行'),
+        ('Delete', '在表格中清空选区，保留行列'),
+        ('Ctrl+V', '粘贴文字。在表格编辑器中可从选中单元格起粘贴多行多列'),
+        ('Ctrl+A', '全选当前输入框中的文字'),
+    )),
+    ('联机与帮助', (
+        ('F8', '按住查看联机信息，松开或按 Esc 收起'),
+        ('Enter', '在联机聊天框中发送消息'),
+        ('F1', '打开使用教程'),
+    )),
+)
 
 
 class LocalizedForm(QFormLayout):
@@ -31,6 +83,11 @@ class SettingsDialog(QDialog):
         self.config = window.config
         window.remember_layout()
         self.original = deepcopy(self.config.values)
+        self.preview_timer = QTimer(self)
+        self.preview_timer.setSingleShot(True)
+        self.preview_timer.setInterval(140)
+        self.preview_timer.timeout.connect(self.preview)
+        self.displayed = self.visual_state()
         self.width_controls = []
         self.controls = {}
         bind(self,'windowTitle','设置 — Order Flow')
@@ -108,6 +165,12 @@ class SettingsDialog(QDialog):
         shortcut_layout.addWidget(shortcut_hint)
         self.forms['保存'].addRow('自动创建桌面快捷方式（Windows）',shortcut_field)
         self.forms['保存'].labelForField(shortcut_field).setAlignment(Qt.AlignLeft|Qt.AlignTop)
+        self.check('保存','close_to_tray','关闭窗口时最小化到系统托盘')
+        tray_hint=QLabel()
+        bind(tray_hint,'text','联机会话会继续运行。点击托盘图标恢复窗口，右键可退出软件。')
+        tray_hint.setWordWrap(True)
+        tray_hint.setStyleSheet('font-size:10pt;')
+        self.forms['保存'].addRow(tray_hint)
         for key,label in [('reopen_tabs','启动时重新打开上次标签页'),('autosave','自动保存（仅有路径的文档）'),('backup','覆盖前备份'),('recovery','异常恢复（独立于自动保存）')]:
             self.check('保存',key,label)
         autosave_hint=QLabel();bind(autosave_hint,'text','联机项目暂停自动保存，私人标签页仍按原设置保存；异常恢复继续工作。')
@@ -119,24 +182,56 @@ class SettingsDialog(QDialog):
         self.register('保存','backup_dir','备份位置',edit)
         edit.textChanged.connect(lambda value:self.live('backup_dir',value))
         choose = QPushButton('选择备份目录…')
-        choose.clicked.connect(lambda:edit.setText(QFileDialog.getExistingDirectory(self,tr('备份目录'),options=QFileDialog.DontUseNativeDialog) or edit.text()))
+        def pick_backup():
+            from pathlib import Path
+            folder=Path(edit.text())
+            if not folder.is_absolute() or not folder.is_dir():
+                folder=dialog_directory()
+            selected=QFileDialog.getExistingDirectory(self,tr('备份目录'),str(folder),options=QFileDialog.DontUseNativeDialog)
+            if selected:edit.setText(selected)
+        choose.clicked.connect(lambda:window.safe(pick_backup))
         self.forms['保存'].addRow(choose)
-        for text in ['F1　打开使用教程','按住 F8　查看联机信息，松手收起','Ctrl+N / Ctrl+O　新建 / 打开','Ctrl+S / Ctrl+Shift+S　保存 / 另存为','Ctrl+W　关闭文档','Ctrl+Shift+E　导出 Markdown',
-                     'Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z　撤销 / 重做','F2　重命名选中卡片','Delete　删除卡片（正文内只删除文字）',
-                     'Esc　取消重命名或拖动','Ctrl+C / X / V / A　复制 / 剪切 / 粘贴 / 全选']:
-            self.forms['快捷键'].addRow(QLabel(text))
-        about = QLabel('Order Flow 2.2.4\n文件格式版本：1\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
+        shortcuts=self.forms['快捷键']
+        shortcuts.setVerticalSpacing(6)
+        shortcuts.setHorizontalSpacing(16)
+        for title,rows in SHORTCUT_GROUPS:
+            heading=bind(QLabel(),'text',title)
+            heading.setObjectName('shortcutHeading')
+            shortcuts.addRow(heading)
+            if title=='条例与卡片':
+                hint=bind(QLabel(),'text','选中标题后，打开「设置 → 卡片操作」或右键菜单。「复制为」可选 Markdown、TOML、纯文本、仅名称。条例另有仅条例结构和项目模板。')
+                hint.setWordWrap(True)
+                shortcuts.addRow(hint)
+            for keys,description in rows:
+                key=QLabel(keys)
+                key.setObjectName('shortcutKey')
+                key.setAlignment(Qt.AlignCenter)
+                detail=bind(QLabel(),'text',description)
+                detail.setWordWrap(True)
+                shortcuts.addRow(key,detail)
+        about = QLabel('Order Flow 3.0.0rc1\n文件容器版本：2\n默认离线，支持局域网联机\n\n依赖许可：\nPython — PSF\nPySide6 / Qt — LGPL v3（动态链接）\ntomlkit — MIT\ncryptography — Apache 2.0 / BSD\nPyInstaller — GPL v2 + 运行时例外\n详见项目 THIRD_PARTY_NOTICES.md 与 LICENSES。')
         about.setWordWrap(True)
         self.forms['关于'].addRow(about)
+        url='https://github.com/DBCS5201314/order-flow'
+        repo=QLabel(f'<a href="{url}">{url}</a>')
+        repo.setObjectName('projectRepository')
+        repo.setOpenExternalLinks(True)
+        repo.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        repo.setWordWrap(True)
+        self.forms['关于'].addRow('GitHub',repo)
         row = QHBoxLayout()
         reset = QPushButton('恢复本分类默认')
         reset.clicked.connect(self.reset_category)
+        self.editable_tabs={category for category,_ in self.controls.values()}
+        self.tabs.currentChanged.connect(lambda i: reset.setEnabled(self.tabs._i18n_tabs[i] in self.editable_tabs))
         reset_all = QPushButton('恢复全部默认')
         reset_all.clicked.connect(self.reset_all)
         row.addWidget(reset)
         row.addWidget(reset_all)
         layout.addLayout(row)
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel|QDialogButtonBox.Apply)
+        self.apply_button=buttons.button(QDialogButtonBox.Apply)
+        self.apply_button.clicked.connect(self.apply_changes)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -156,8 +251,10 @@ class SettingsDialog(QDialog):
                 widget.blockSignals(blocked)
 
     def sync_color_swatches(self):
+        colors=palette(self.config)
         for key,button in self.color_buttons.items():
-            color = palette(self.config)[key]
+            color = colors[key]
+            if button.text()==color.upper() and not button.icon().isNull():continue
             pixmap = QPixmap(20,20)
             pixmap.fill(QColor(color))
             button.setIcon(QIcon(pixmap))
@@ -168,21 +265,65 @@ class SettingsDialog(QDialog):
         self.controls[key] = (tab,widget)
         self.forms[tab].addRow(label,widget)
 
+    CARD_KEYS = {'title_size','title_font','body_size','body_font','spacing','header_height'}
+    UI_KEYS = {'ui_font','ui_size'}
+    LAYOUT_KEYS = {'show_orders','show_notes','sizes'}
+
+    def visual_state(self):
+        keys=self.CARD_KEYS | self.UI_KEYS | self.LAYOUT_KEYS | {'language'}
+        return {**{k:deepcopy(self.config.get(k)) for k in keys},'colors':palette(self.config)}
+
+    def preview(self):
+        self.preview_timer.stop()
+        w=self.window_ref
+        state=self.visual_state()
+        changed={k for k in state if state[k]!=self.displayed[k]}
+        if not changed:return
+        colors={k for k,v in state['colors'].items() if self.displayed['colors'].get(k)!=v}
+        panel_keys={key for key in colors if key.endswith(('_background','_accent'))}
+        global_style=bool(changed & self.UI_KEYS or colors-panel_keys)
+        language='language' in changed
+        if language:
+            w.switch_language(state['language'],persist=False,rebuild=not global_style)
+            self.sync_default_names()
+        if global_style:
+            w.apply_theme()
+        else:
+            for group,key in [('orders','orders'),('text_blocks','texts'),('notes','notes')]:
+                if {key+'_background',key+'_accent'} & colors:
+                    pane=w.panes[group]
+                    pane.apply_theme()
+                    if group!='orders':
+                        for view in [pane.scroll]+[page[group][0] for page in w._parked_views.values()]:
+                            if view.widget():
+                                view.widget().setStyleSheet('QWidget#listContent {background:'+panel_colors(self.config,group)[0]+';}')
+            if not language and changed & self.CARD_KEYS:
+                if (changed & self.CARD_KEYS) <= {'body_size','body_font'}:
+                    for group in ('text_blocks','notes'):
+                        pages=[w.panes[group].cards]+[page[group][1] for page in w._parked_views.values()]
+                        for cards in pages:
+                            for card in cards.values():
+                                card.refresh_body_font(self.config,state['colors'])
+                else:
+                    for session in list(w._parked_views):w.discard_view(session)
+                    w.render()
+        if changed & self.LAYOUT_KEYS:w.apply_layout()
+        if colors:self.sync_color_swatches()
+        self.displayed=state
+
     def live(self,key,value):
+        if self.config.get(key)==value:return
         if key == 'theme' and value == '自定义' and not self.config.get('custom'):
             self.config.values['custom'] = dict(palette(self.config))
         self.config.values[key] = value
-        if key == 'language':
-            self.window_ref.switch_language(value,persist=False)
-            self.sync_default_names()
-        else:
-            self.window_ref.apply_theme()
-        self.sync_color_swatches()
-        retranslate(self)
+        if key in self.CARD_KEYS | self.UI_KEYS:
+            self.preview_timer.start()
+        elif key in {'language','theme','show_orders','show_notes'}:
+            self.preview()
 
     def width_change(self,index,value):
         self.config.values['sizes'][index] = value
-        self.window_ref.apply_layout()
+        self.preview_timer.start()
 
     def combo(self,tab,key,label,items):
         widget = QComboBox()
@@ -213,8 +354,9 @@ class SettingsDialog(QDialog):
                 self.config.values['custom'] = dict(palette(self.config))
             self.config.values['custom'][key] = value.name()
             self.config.values['theme'] = '自定义'
-            self.controls['theme'][1].setCurrentIndex(self.controls['theme'][1].findData('自定义'))
-            self.window_ref.apply_theme()
+            combo=self.controls['theme'][1]
+            with QSignalBlocker(combo):combo.setCurrentIndex(combo.findData('自定义'))
+            self.preview()
 
     def reset_category(self):
         tab = self.tabs._i18n_tabs[self.tabs.currentIndex()]
@@ -257,22 +399,27 @@ class SettingsDialog(QDialog):
             widget.blockSignals(True)
             widget.setValue(self.config.get('sizes')[index])
             widget.blockSignals(False)
-        self.window_ref.switch_language(self.config.get('language'),persist=False)
+        self.preview()
         self.sync_default_names()
-        self.window_ref.apply_theme()
-        self.window_ref.apply_layout()
         self.sync_color_swatches()
-        retranslate(self)
+
+    def apply_changes(self):
+        self.preview()
+        if self.config.values==self.original and self.config.path.exists():return True
+        shortcut_changed=self.config.get('desktop_shortcut')!=self.original['desktop_shortcut']
+        try:
+            self.config.save()
+        except OSError as exc:
+            self.window_ref.error(tr('无法保存偏好设置：{v0}',v0=exc))
+            return False
+        self.original=deepcopy(self.config.values)
+        if shortcut_changed:self.window_ref.update_desktop_shortcut()
+        return True
 
     def accept(self):
-        self.config.save()
-        self.window_ref.apply_theme()
-        self.window_ref.update_desktop_shortcut()
-        super().accept()
+        if self.apply_changes():super().accept()
 
     def reject(self):
-        self.config.values = self.original
-        self.window_ref.switch_language(self.config.get('language'),persist=False)
-        self.window_ref.apply_theme()
-        self.window_ref.apply_layout()
+        self.config.values = deepcopy(self.original)
+        self.preview()
         super().reject()

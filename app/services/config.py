@@ -11,7 +11,7 @@ DEFAULTS = dict(tutorial_seen=False, language='en', theme='海洋蓝', custom={}
                 order_name='新建条例', text_name='新建文本', note_name='新建便签',
                 confirm_empty=False, confirm_delete=True, autosave=False, autosave_minutes=5,
                 backup=True, backup_dir='', backup_count=10, recovery=True, recovery_seconds=30,
-                desktop_shortcut=True, reopen_tabs=True, last_tabs=[], last_active_tab=0, recent=[])
+                desktop_shortcut=True, close_to_tray=True, tray_choice_seen=False, reopen_tabs=True, last_tabs=[], last_active_tab=0, recent=[])
 
 
 class Config:

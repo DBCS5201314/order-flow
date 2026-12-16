@@ -39,11 +39,26 @@ def render_config(data):
 
     def order(item, target, path):
         name = item['name']
-        table = tomlkit.table()
-        add(target,name,table,path)
+        if item.get('of_root') and not path:
+            table=target
+        else:
+            table = tomlkit.table()
+            add(target,name,table,path)
         path = (*path,name)
         for block in blocks[item['id']]:
-            add(table,block['name'],infer_value(block['content']),path)
+            if block.get('of_table') is True:
+                from app.storage.structured import grid_rows
+                grid=grid_rows(block['content'])
+                if not grid or len(set(grid[0]))!=len(grid[0]) or not all(grid[0]):
+                    raise DocumentError('Table headers must be unique and nonempty')
+                rows=tomlkit.aot()
+                for cells in grid[1:]:
+                    entry=tomlkit.table()
+                    for key,value in zip(grid[0],cells):entry.add(key,infer_value(value))
+                    rows.append(entry)
+                add(table,block['name'],rows if len(grid)>1 else [],path)
+            else:
+                add(table,block['name'],infer_value(block['content']),path)
         for child in children[item['id']]:
             order(child,table,path)
 

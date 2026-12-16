@@ -1,4 +1,4 @@
-# Order Flow 2.2 局域网联机
+# Order Flow 3.0 局域网联机
 
 默认仍可完全离线使用。仅点击 **联机 / Connect** 主动创建或加入房间时启用网络。不注册账号、不依赖公网服务、不自动扫描或发现设备。
 
@@ -52,7 +52,7 @@ Windows 首次使用时可允许应用通过**专用网络**防火墙；不需�
 - 聊天为纯文本，最多 2000 字，每人每 2 秒最多 5 条；仅本会话保留最近 200 条，退出即清空，不写入项目或日志，新加入者不补发历史。
 - 房间上限 12 人（含房主），序列化项目最多 2 MiB。完整快照同步，房主连续输入合并约 100ms；大型项目性能不作额外承诺。
 - TLS 1.2+、临时证书和 SHA-256 指纹，密码经加盐挑战证明；不使用公网中继、账号、自动发现或代理。
-- 项目格式 1 / 协议 3（2.2.0 起，所有成员需要一起升级）。不支持自动重连、主持人迁移、局部共享、持久聊天或同卡片并行输入。
+- 项目容器 2 / 内部模型 1 / 协议 3（2.2.0 起，所有成员需要一起升级）。不支持自动重连、主持人迁移、局部共享、持久聊天或同卡片并行输入。
 
 ## 开发验证
 
@@ -67,3 +67,16 @@ Windows 首次使用时可允许应用通过**专用网络**防火墙；不需�
 Use the same LAN and protocol version 3. The host opens one project, creates a room with a nickname/password and view/edit mode, then copies the invitation from Members. Select a reachable IPv4 address; 127.0.0.1 is for the same computer only. Share and verify the full wss:// link and fingerprint through a trusted channel. Guests enter the link, nickname and password under Join Room.
 
 Click Connect to manage, hold F8 for centered status, double-click a member to navigate, and use Room chat for session-only messages. The host selects a member below the roster, chooses Administrator, Editor or Viewer access and clicks Apply access without requiring rejoin. Current access reflects the room mode; individual grants are retained when collaboration is temporarily disabled. Administrators can add/delete/reorder cards, change hierarchy and colors, and edit during read-only sharing while respecting card locks. The host controls member access and official disk saves. Shared tabs and disconnected copies do not autosave locally; private tabs and recovery keep their preferences. The host uses Ctrl+S to confirm a save. Members edit separate locked cards. Syncing is distinct from saving. After disconnects, save a draft copy before manually rejoining in a new tab. Private tabs remain private; viewing permissions do not prevent copying visible text.
+
+## 共享表格
+
+请让房主和成员都使用支持表格同步的版本。房主和管理员可新建或删除整张表格卡。具有编辑权的成员可以修改已有表格的内容、表头和行列。只读成员可查看和复制。
+
+- 双击单元格或按 F2 申请整张表格卡的编辑权。其他成员可以看见编辑者昵称。Enter、Tab 或移开焦点会提交，Esc 放弃。选区粘贴、剪切和清空按批次提交。另一张表格可同时编辑。
+- 放大编辑会持续持锁。点确定提交一批修改，点取消放弃。联机时在卡片标题处单独改名。客户端修改等待房主确认后再交还编辑权。房主仍须按 Ctrl+S 正式保存。
+- 如果编辑过程中失去权限或断线，未提交的单元格文字可从提示窗口复制。放大编辑窗口会禁止提交，请在关闭前复制需要保留的内容。重新加入后核对现有数据再修改。
+- 共享项目仍有 2 MiB 限制。同步单位为整张表格的内容字段，不支持多人同时修改同一张表的不同单元格。
+
+## 3.0 Alpha 5 卡片剪贴板
+
+联机项目中的卡片粘贴、剪切和批量删除需要房主或管理员权限。剪切与删除会检查子项的编辑锁。成员复制卡片受下载权限控制。涉及联机的跨标签转移请使用复制。联机结构修改仍由房主端验证并同步。

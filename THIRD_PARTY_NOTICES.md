@@ -4,7 +4,7 @@
 
 构建和测试：PyInstaller 6.17.0（GPL v2，含允许打包应用的运行时例外）、pytest（MIT）、pytest-qt（MIT）、Pillow（HPND）。这些构建工具无需最终用户安装。
 
-应用没有使用 Qt WebEngine、Qt Charts 等额外模块，不包含第三方图标或在线字体。图标由 scripts/make_icon.py 自主绘制，使用系统字体。
+应用没有使用 Qt WebEngine、Qt Charts 等额外模块，不包含第三方图标或在线字体。图标由 scripts/make_icon.py 根据项目 PNG 母版导出，使用系统字体。
 
 完整许可文本位于 LICENSES/。PySide6 wheel 含 Qt 库、插件和相应第三方代码，构建时须保留其授权信息。官方来源与对应源码：
 

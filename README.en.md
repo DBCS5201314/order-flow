@@ -5,11 +5,23 @@
 <p align="center">A free, open-source writing app. Outline on the left, draft in the middle, keep notes on the right.<br>
 Work offline without an account. Share one project over your local network when you want to write together.</p>
 
-**[Download latest](https://github.com/DBCS5201314/order-flow/releases/latest)** · [简体中文](README.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
+**[Download stable](https://github.com/DBCS5201314/order-flow/releases/latest)** · [简体中文](README.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/DBCS5201314/order-flow/issues) · [GPL-3.0-only](LICENSE)
 
 ![Fog Harbor with The midnight ferry selected, three scene cards in the center, and timeline and research notes on the right.](design/preview/en.png)
 
-## Download and run · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
+## Try 3.0 RC 1
+
+Outline chapters on the left, arrange text, images and tables in the center, and keep notes on the right. Use **Versions** to save a snapshot, compare drafts or restore a separate copy. Optional encryption covers the project and its history.
+
+- **Reuse a chapter.** Click an order title and press Ctrl+C. Switch tabs and paste with Ctrl+V for a sibling or Ctrl+Shift+V for a child.
+- **Work with AI.** Press Ctrl+Shift+I to import a [Markdown example](examples/OrderFlow3.md). Use the [English prompt](assets/order-flow-en/SKILL.md) to generate compatible content.
+- **Write together.** A table locks as one card during editing. All participants should use the same build. The host saves the shared project.
+
+**Back up before testing.** Version 3 can open 2.x projects. Version 2 cannot read the new format. Use Ctrl+Shift+S to save a separate copy first. Lost passwords cannot be recovered. Markdown and TOML exports are unencrypted.
+
+[Release notes](RELEASE_NOTES.md) · [Build guide](PREVIEW-3.md) · [Benchmarks](PERFORMANCE.md) · [Roadmap](ROADMAP.md)
+
+## Stable · Download and run · [v2.2.4](https://github.com/DBCS5201314/order-flow/releases/tag/v2.2.4)
 
 | Platform | Direct download | Launch |
 | --- | --- | --- |
@@ -28,8 +40,8 @@ The macOS betas lack Apple Developer ID signing and notarization. macOS may bloc
 
 | Goal | Format |
 | --- | --- |
-| Keep editing | **Ctrl+S** saves an `.ofd` project with its outline, cards and colors in UTF-8 TOML |
-| Share with readers or AI | [Markdown](MARKDOWN_EXPORT.md) keeps headings, text and notes and omits IDs, colors and timers |
+| Keep editing | **Ctrl+S** saves an `.ofd` project with its outline, cards, images and snapshots in the OFD 2 container |
+| Share with readers or AI | [Markdown](MARKDOWN_EXPORT.md) keeps headings, text and notes and omits IDs and timers. Color markers are optional |
 | Generate configuration files | [TOML export](CONFIG_EXPORT.md) detects value types automatically. [See an example](examples/configuration-demo.toml) |
 
 Only `.ofd` files reopen as projects. Exporting leaves unsaved edits unsaved. New projects default to Documents/Order Flow. Settings, backups and recovery files live in local application data.

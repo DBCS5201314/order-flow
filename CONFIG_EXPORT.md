@@ -1,8 +1,10 @@
-# TOML 配置导出 / TOML Configuration Export（1.1）
+# TOML 配置导出 / TOML Configuration Export
 
-选择 **文件 → 导出 TOML 配置… / File → Export TOML Configuration…**，另选一个输出路径。无需先保存项目，导出当前标签页的全部内容，包括折叠卡片和子条例。
+选择 **文件 → 导入与导出 → 导出当前项目 → TOML / File → Import and export → Export current project → TOML**，另选一个输出路径。无需先保存项目，导出当前标签页的全部内容，包括折叠卡片和子条例。
 
 这是一份独立配置文件：不改变三栏布局、卡片正文、项目路径、保存状态、撤销历史或其他标签。原来的 Ctrl+S 仍保存完整 .ofd 项目。默认输出名为 `项目名.toml`，禁止覆盖任何已打开项目或内置教程。已有其他配置由文件选择框确认覆盖；写入失败保留旧文件。
+
+按 Ctrl+Shift+I 并选择 TOML，可将配置导入新标签页。Ctrl+Shift+E 直接进入导出模式。导出时请检查便签和图片选项，图片默认略过。
 
 ## 映射规则
 
@@ -45,8 +47,8 @@ enabled = true
 
 ## English
 
-Use **File → Export TOML Configuration…**. Orders become nested tables, text card titles become literal keys, and bodies become values. Notes use the reserved top-level `[notes]` table. Duplicate keys, duplicate sibling tables and key/table collisions stop the export with a path; nothing is silently overwritten.
+Use **File → Import and export → Export current project → TOML**. Orders become nested tables, text card titles become literal keys, and bodies become values. Notes use the reserved top-level `[notes]` table. Duplicate keys, duplicate sibling tables and key/table collisions stop the export with a path; nothing is silently overwritten.
 
 A body that parses as exactly one TOML value keeps that type. Otherwise its complete text becomes a string. Write `"8080"` to force a string; `00123` also stays a string because it is not a valid TOML integer. Additional assignments or table declarations inside a body are never executed as configuration structure.
 
-All cards in the current tab are included, even collapsed ones. Layout, colors, IDs, timestamps and editing duration are omitted. The UTF-8 export is atomic and does not change the project, tabs, layout, undo history or save state. Ctrl+S still saves the original project. Ordinary exported configurations cannot be opened as Order Flow project files.
+Collapsed cards are included. Check the notes and image options before exporting. Images are skipped by default. Press Ctrl+Shift+I and select TOML to import into a new tab. Layout, colors, IDs, timestamps and editing duration are omitted. The UTF-8 export is atomic and does not change the project, tabs, layout, undo history or save state. Ctrl+S still saves the original project. Ordinary exported configurations cannot be opened as Order Flow project files.

@@ -213,3 +213,144 @@ def test_cancel_layout_reset_restores_dragged_widths_and_hidden_state(window,qtb
     assert w.panes['notes'].isHidden()
     w.toggle_pane('show_notes'); settle(qtbot)
     assert all(abs(a-b)<=2 for a,b in zip(original,w.splitter.sizes()))
+
+
+def test_order_expansion_keeps_editor_until_selected_child_is_hidden(window,qtbot):
+    w=window
+    c=w.controller
+    parent=c.add('orders')
+    child=c.add('orders',parent)
+    other=c.add('orders')
+    c.add('orders',other)
+    block=c.add('text_blocks',child)
+    c.select(child)
+    settle(qtbot)
+    editor=w.panes['text_blocks'].cards[block].editor
+    editor.setPlainText('preserve caret')
+    editor.selectAll()
+    c.expand('orders',other,False)
+    c.expand('orders',other,True)
+    c.select(child)
+    assert w.panes['text_blocks'].cards[block].editor is editor
+    assert editor.textCursor().selectedText()=='preserve caret'
+    c.expand('orders',parent,False)
+    assert w.selected_card==('orders',parent) and not w.panes['text_blocks'].cards
+    c.expand('orders',parent,True)
+    c.select(child)
+    assert w.panes['text_blocks'].cards[block].editor.toPlainText()=='preserve caret'
+
+
+def test_warm_tabs_reuse_views_and_discard_background_updates(window,qtbot):
+    w=window
+    first=w.session
+    ident=w.controller.add('orders')
+    block=w.controller.add('text_blocks',ident)
+    settle(qtbot)
+    tree=w.panes['orders'].tree
+    editor=w.panes['text_blocks'].cards[block].editor
+    editor.setPlainText('first')
+    w.new()
+    w.controller.add('notes')
+    settle(qtbot)
+    for i in range(4):
+        w.tabs.setCurrentIndex(0)
+        assert w.panes['orders'].tree is tree
+        assert w.panes['text_blocks'].cards[block].editor is editor
+        w.tabs.setCurrentIndex(1)
+    first.controller.update('text_blocks',block,'content','changed in background')
+    w.tabs.setCurrentIndex(0)
+    assert w.panes['text_blocks'].cards[block].editor.toPlainText()=='changed in background'
+    assert w.panes['orders'].tree is not tree
+
+
+def test_view_eviction_pending_render_and_settings(window,qtbot):
+    w=window
+    first=w.session
+    root=w.controller.add('orders')
+    w.new()  # Leave before the pending render is processed.
+    assert first not in w._parked_views
+    for _ in range(3):
+        w.controller.add('orders')
+        settle(qtbot)
+        w.new()
+    assert len(w._parked_views)==2
+    w.tabs.setCurrentIndex(0)
+    assert root in w.panes['orders'].cards
+    w.switch_language('en')
+    assert not w._parked_views
+    w.tabs.setCurrentIndex(1)
+    assert first in w._parked_views
+    w.apply_theme()
+    assert not w._parked_views
+    w.tabs.setCurrentIndex(0)
+    w.controller.saved=deepcopy(w.controller.data)
+    assert w.close_tab(0)
+    assert first not in w._parked_views
+
+
+def test_lan_tab_is_never_parked(window,qtbot):
+    w=window
+    first=w.session
+    w.controller.add('orders')
+    settle(qtbot)
+    first.network_role='disconnected'
+    try:
+        w.new()
+        assert first not in w._parked_views
+    finally:
+        first.network_role=None
+
+
+def test_large_tree_scroll_cache_and_reveal(window,qtbot):
+    from app.models.document import uid
+    w=window
+    doc=blank()
+    ids=[uid() for _ in range(450)]
+    doc['orders']=[dict(id=x,name=str(i),expanded=True) for i,x in enumerate(ids)]
+    w.controller.load(doc)
+    w.render()
+    pane=w.panes['orders']
+    tree=pane.tree
+    qtbot.waitUntil(lambda:tree.verticalScrollBar().maximum()>0)
+    assert len(pane.nodes)==450 and len(pane.cards)<100
+    for i in [70,130,180,200,235,301,350,412,449,0,449]:
+        tree.scrollToItem(pane.nodes[ids[i]])
+        qtbot.waitUntil(lambda:ids[i] in pane.cards and pane.cards[ids[i]].isVisible())
+        assert pane.cards[ids[i]].label.full==str(i)
+        assert len(pane.cards)<110
+    w.clips.choose('orders',ids[-1])
+    w.clips.copy('cut')
+    w.clips.clear()
+    w.new()
+    w.tabs.setCurrentIndex(0)
+    assert pane.tree is tree
+    w.rename_card('orders',ids[27])
+    edit=pane.cards[ids[27]].name_edit
+    assert edit.isVisible()
+    edit.setText('renamed')
+    qtbot.keyClick(edit,Qt.Key_Return)
+    assert w.controller.item('orders',ids[27])['name']=='renamed'
+
+
+def test_large_tree_collapsed_children_populate_on_expand(window,qtbot):
+    from app.models.document import uid
+    w=window
+    doc=blank()
+    parent=uid()
+    children=[uid() for _ in range(120)]
+    doc['orders']=[dict(id=parent,name='root',expanded=False)]
+    doc['orders'].extend(dict(id=x,name=str(i),parent_id=parent,expanded=True)
+                         for i,x in enumerate(children))
+    w.controller.load(doc)
+    w.render()
+    pane=w.panes['orders']
+    assert set(pane.cards)=={parent}
+    pane.cards[parent].arrow.click()
+    qtbot.waitUntil(lambda:children[0] in pane.cards and pane.cards[children[0]].isVisible())
+    w.controller.select(children[0])
+    pane.cards[parent].arrow.click()
+    assert w.controller.selected==parent
+    w.clips.choose('orders',parent)
+    w.clips.copy('outline')
+    assert len(w.clips.part['orders'])==121
+    QApplication.clipboard().clear()

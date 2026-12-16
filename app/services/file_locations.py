@@ -34,6 +34,10 @@ def suggested_output(name, source=None):
         name = 'Untitled.ofd'
     if name.split('.',1)[0].upper() in {'CON','PRN','AUX','NUL',*[f'COM{i}' for i in range(1,10)],*[f'LPT{i}' for i in range(1,10)]}:
         name = '_'+name
+    return dialog_directory(source)/name
+
+
+def dialog_directory(source=None):
     if source and not in_application_directory(source) and Path(source).resolve().parent.is_dir():
         folder = Path(source).resolve().parent
     else:
@@ -43,4 +47,4 @@ def suggested_output(name, source=None):
         if not folder.is_absolute() or in_application_directory(folder):
             raise OSError('无法确定软件目录之外的文档保存位置。')
         folder.mkdir(parents=True,exist_ok=True)
-    return folder/name
+    return folder

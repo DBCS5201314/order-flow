@@ -11,9 +11,24 @@ core.*
 *.tmp
 OrderFlow-Linux-check.spec
 scratch-ui.png
-test-results.xml
+/test-results.xml
 # Current validation is retained; historical generated evidence is archived separately.
 reports/*
 !reports/README.md
 !reports/VALIDATION.json
 !reports/test-results.xml
+
+# Local builds, private configuration and diagnostic output
+/test-results-windows.xml
+/desktop-shortcut.json
+/smoke-*.json
+/smoke-*.png
+/network-smoke.json
+/settings.json
+/unpacked/
+/*.tar.gz
+/*.ofd
+*.log
+.env
+.DS_Store
+Thumbs.db

@@ -902,3 +902,188 @@ def test_admin_server_rejects_invalid_hierarchy(room,qtbot):
     client.send(dict(type='structure',op='bad-cycle',expected=document_text(before),document=raw))
     rejected=[];client.failure.connect(rejected.append)
     qtbot.waitUntil(lambda:bool(rejected));assert host.data==before and client.ready
+
+
+def add_shared_tables(w):
+    from app.storage.structured import grid_text
+    ids=[]
+    def add():
+        for i in range(2):
+            ident=uid()
+            ids.append(ident)
+            w.controller.data['text_blocks'].append(
+                dict(id=ident,order_id=w.controller.selected,name='Table '+str(i),expanded=True,
+                     of_table=True,content=grid_text([['A','B'],['one','two']])))
+    w.controller.transact('Tables',add)
+    w.network.publish()
+    return ids
+
+
+def test_shared_table_exclusive_and_parallel_cells(windows,qtbot):
+    host,join=windows
+    a,b=add_shared_tables(host)
+    guest=join()
+    second=join('Second')
+    key=('text_blocks',a)
+    def grid(w,ident=a):return w.panes['text_blocks'].cards[ident].grid
+    grid(guest).begin_cell(1,0)
+    qtbot.waitUntil(lambda:grid(guest).cell_editor is not None)
+    qtbot.waitUntil(lambda:second.network.locks.get(key)==guest.network.ident)
+    assert host.network.locks[key]==guest.network.ident
+    grid(host).begin_cell(1,1)
+    grid(second).begin_cell(1,1)
+    assert not grid(host).cell_editor and not grid(second).cell_editor
+    grid(second,b).begin_cell(1,1)
+    qtbot.waitUntil(lambda:grid(second,b).cell_editor is not None)
+    grid(second,b).cell_editor[0].setPlainText('parallel')
+    grid(second,b).finish_cell()
+    qtbot.waitUntil(lambda:grid(host,b).item(1,1).text()=='parallel')
+    assert grid(guest).cell_editor
+    editor=grid(guest).cell_editor[0]
+    editor.setPlainText('changed')
+    qtbot.keyClick(editor,Qt.Key_Return)
+    qtbot.waitUntil(lambda:key not in second.network.locks and grid(second).item(1,0).text()=='changed')
+    assert grid(host).item(1,0).text()=='changed'
+    assert not guest.network.client.rejected
+    grid(host).begin_cell(1,0)
+    assert grid(host).cell_editor
+    grid(host).finish_cell(False)
+    assert key not in host.network.locks
+
+
+def test_shared_table_dialog_revoke_cancel_and_commit(windows,qtbot):
+    from PySide6.QtWidgets import QDialog,QDialogButtonBox
+    from app.views.local_tools import edit_grid,Grid
+    host,join=windows
+    ident,_=add_shared_tables(host)
+    g=join()
+    key=('text_blocks',ident)
+    def dialog():
+        return next((d for d in g.findChildren(QDialog) if d.isVisible() and d.findChild(Grid)),None)
+    def open_grid():
+        edit_grid(g,ident)
+        qtbot.waitUntil(lambda:dialog() is not None)
+        d=dialog()
+        d.findChild(Grid).item(1,1).setText('new')
+        return d,d.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok)
+    d,ok=open_grid()
+    d.reject()
+    qtbot.waitUntil(lambda:key not in host.network.locks)
+    assert 'new' not in host.controller.item(*key)['content']
+    d,ok=open_grid()
+    host.network.host.permissions(mode='view')
+    qtbot.waitUntil(lambda:not ok.isEnabled())
+    assert key not in host.network.locks
+    assert 'new' not in host.controller.item(*key)['content']
+    d.reject()
+    assert not g.panes['text_blocks'].cards[ident].edit_table.isEnabled()
+    host.network.host.permissions(member=g.network.ident,role='admin')
+    qtbot.waitUntil(lambda:g.network.structuring())
+    d,ok=open_grid()
+    ok.click()
+    qtbot.waitUntil(lambda:'new' in host.controller.item(*key)['content'] and key not in host.network.locks)
+    assert not g.network.client.rejected
+    assert g.panes['text_blocks'].cards[ident].grid.item(1,1).text()=='new'
+
+
+def test_shared_table_paste_waits_for_ack_and_undo_releases(windows,qtbot):
+    from PySide6.QtWidgets import QApplication
+    host,join=windows
+    a,_=add_shared_tables(host)
+    guest=join()
+    key=('text_blocks',a)
+    grid=guest.panes['text_blocks'].cards[a].grid
+    grid.setCurrentCell(1,0)
+    QApplication.clipboard().setText('a\tb\nc\td')
+    host.io_busy=True
+    try:
+        grid.mutate('paste')
+        qtbot.waitUntil(lambda:bool(host.network.host.deferred))
+        assert host.network.locks[key]==guest.network.ident
+    finally:
+        host.io_busy=False
+    qtbot.waitUntil(lambda:key not in host.network.locks)
+    assert host.panes['text_blocks'].cards[a].grid.item(2,1).text()=='d'
+    guest.controller.undo()
+    qtbot.waitUntil(lambda:'one' in host.controller.item(*key)['content'] and key not in host.network.locks)
+    assert not guest.network.client.rejected
+
+
+def test_shared_table_disconnect_releases_and_invalid_content_rejected(windows,qtbot):
+    host,join=windows
+    ident,_=add_shared_tables(host)
+    guest=join()
+    key=('text_blocks',ident)
+    acquire_ui(qtbot,guest,ident)
+    original=host.controller.item(*key)['content']
+    guest.network.client.edit(*key,'content',original,'invalid table')
+    qtbot.waitUntil(lambda:bool(guest.network.client.rejected))
+    assert host.controller.item(*key)['content']==original
+    guest.network.stop()
+    qtbot.waitUntil(lambda:key not in host.network.locks)
+
+
+def test_shared_table_role_loss_preserves_inline_draft(windows,qtbot):
+    from PySide6.QtWidgets import QDialog,QPlainTextEdit
+    host,join=windows
+    ident,_=add_shared_tables(host)
+    g=join()
+    grid=g.panes['text_blocks'].cards[ident].grid
+    grid.begin_cell(1,0)
+    qtbot.waitUntil(lambda:grid.cell_editor is not None)
+    grid.cell_editor[0].setPlainText('keep my unsent text')
+    host.network.host.permissions(member=g.network.ident,role='viewer')
+    qtbot.waitUntil(lambda:grid.cell_editor is None)
+    draft=next(d for d in g.findChildren(QDialog) if d.windowTitle()=='单元格修改未同步')
+    assert draft.findChild(QPlainTextEdit).toPlainText()=='keep my unsent text'
+    assert grid.item(1,0).text()=='one'
+    assert ('text_blocks',ident) not in host.network.locks
+    draft.close()
+
+
+def test_shared_table_creation_and_readonly_copy(windows,qtbot):
+    from PySide6.QtWidgets import QApplication,QDialog,QDialogButtonBox
+    from app.views.local_tools import Grid,edit_grid
+    host,join=windows
+    guest=join()
+    pane=guest.panes['text_blocks']
+    assert not pane.add_table.isEnabled()
+    host.network.host.permissions(member=guest.network.ident,role='admin',mode='view')
+    qtbot.waitUntil(pane.add_table.isEnabled)
+    edit_grid(guest)
+    dlg=next(d for d in guest.findChildren(QDialog) if d.isVisible() and d.findChild(Grid))
+    dlg.findChild(Grid).item(1,0).setText('shared')
+    dlg.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok).click()
+    qtbot.waitUntil(lambda:len(host.controller.data['text_blocks'])==3 and not guest.network.client.pending)
+    table=host.controller.data['text_blocks'][-1]
+    assert table['of_table'] and 'shared' in table['content']
+    host.network.host.permissions(member=guest.network.ident,role='viewer')
+    qtbot.waitUntil(lambda:not guest.network.editing())
+    g=pane.cards[table['id']].grid
+    g.setCurrentCell(1,0)
+    g.copy()
+    assert QApplication.clipboard().text()=='shared'
+    g.mutate('clear')
+    assert g.item(1,0).text()=='shared'
+    assert not host.network.locks
+
+
+def test_clipboard_room_permissions_and_locked_descendants(windows,qtbot):
+    from app.models.document import DocumentError
+    host,join=windows
+    guest=join()
+    root=host.controller.data['orders'][0]['id']
+    guest.clips.choose('orders',root)
+    guest.clips.copy()
+    with pytest.raises(DocumentError):guest.clips.paste()
+    acquire_ui(qtbot,guest,host.controller.data['text_blocks'][0]['id'])
+    host.clips.choose('orders',root)
+    with pytest.raises(DocumentError):host.clips.copy('cut')
+    host.network.host.permissions(mode='view',allow_export=False)
+    qtbot.waitUntil(lambda:not guest.session.network_allow_export)
+    with pytest.raises(DocumentError):guest.clips.copy()
+    host.network.host.permissions(member=guest.network.ident,role='admin',allow_export=True)
+    qtbot.waitUntil(lambda:guest.network.structuring() and guest.session.network_allow_export)
+    assert guest.clips.paste()
+    qtbot.waitUntil(lambda:len(host.controller.data['orders'])==2 and not guest.network.client.pending)
+    assert len(host.controller.data['text_blocks'])==4

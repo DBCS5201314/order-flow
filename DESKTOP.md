@@ -4,7 +4,7 @@
 
 ## 从 GitHub 网页构建
 
-1. 解压源码包，将 OrderFlow 目录内的文件提交到 GitHub 仓库默认分支。确认仓库根目录能看到 main.py 和 .github/workflows/desktop.yml。只上传源码 ZIP 不会启用工作流。
+1. 解压源码包，将 OrderFlow 目录内的文件提交到 GitHub 仓库的候选分支。确认仓库根目录能看到 main.py 和 .github/workflows/desktop.yml。只上传源码 ZIP 不会启用工作流。
 2. 在仓库打开 Actions，选择 Linux and macOS，点击 Run workflow 并选定分支。推送 v 开头的版本标签也会触发构建。私有仓库请先查看 Actions 的可用额度和计费设置。
 3. 分别检查 Ubuntu 24.04 x86_64、macOS 15 arm64 和 macOS 15 Intel 三个任务。每个任务运行回归测试，构建后解压，再检查界面与本机 TLS 联机。若运行器标签已停用，需在工作流改用 GitHub 当前提供的同架构镜像。
 4. 在该次运行页面底部下载成功任务的 OrderFlow 制品。先解开 GitHub 外层 ZIP，再分发里面的 .tar.gz 或 .zip。checks 制品包含检查记录。工作流不自动发布 Release，制品会过期。

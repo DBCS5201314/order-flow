@@ -40,6 +40,59 @@ class DropTree(QTreeWidget):
         self.edge_timer.setInterval(60)
         self.edge_timer.timeout.connect(lambda:self.verticalScrollBar().setValue(self.verticalScrollBar().value()+self.edge_delta))
         self.setUniformRowHeights(True)
+        self.lazy_rows = False
+        self.fill_timer = QTimer(self)
+        self.fill_timer.setSingleShot(True)
+        self.fill_timer.timeout.connect(self.fill_visible)
+        self.verticalScrollBar().valueChanged.connect(self.schedule_fill)
+        self.expanded.connect(self.schedule_fill)
+        self.collapsed.connect(self.schedule_fill)
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        self.schedule_fill()
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        self.schedule_fill()
+
+    def schedule_fill(self,*args):
+        if getattr(self,'lazy_rows',False) and not self.fill_timer.isActive():
+            self.fill_timer.start(0)
+
+    def fill_visible(self):
+        # Keep all lightweight tree items for hierarchy, scrolling and drops.
+        # Build the heavier interactive cards only around the viewport.
+        pane=self.window_ref.panes['orders']
+        if not self.lazy_rows or pane.tree is not self or not self.topLevelItemCount():
+            return
+        first=self.itemAt(1,1) or self.topLevelItem(0)
+        node=first
+        for _ in range(3):
+            above=self.itemAbove(node)
+            if above is None:break
+            node=above
+        height=max(1,first.sizeHint(0).height())
+        needed=set()
+        for _ in range(self.viewport().height()//height+9):
+            if node is None:break
+            ident=node.data(0,Qt.UserRole)
+            needed.add(ident)
+            pane.ensure_order(ident)
+            node=self.itemBelow(node)
+        if len(pane.cards)>max(80,2*len(needed)):
+            for ident,card in list(pane.cards.items()):
+                if (ident in needed or card.hasFocus() or not card.name_edit.isHidden()
+                        or card.handle.origin is not None or card.plus.isDown() or card.arrow.isDown()):
+                    continue
+                self.removeItemWidget(pane.nodes[ident],0)
+                del pane.cards[ident]
+
+    def contextMenuEvent(self,event):
+        if not self.itemAt(event.pos()):
+            self.window_ref.clips.blank_menu('orders',event.globalPos())
+            return
+        super().contextMenuEvent(event)
 
     def drawBranches(self,painter,rect,index):
         # Card.arrow is the sole expansion control, including Windows native styles.
@@ -107,6 +160,15 @@ class DropList(QWidget):
         self.edge_timer = QTimer(self)
         self.edge_timer.setInterval(60)
         self.edge_timer.timeout.connect(lambda:self.scroll.verticalScrollBar().setValue(self.scroll.verticalScrollBar().value()+self.edge_delta))
+
+    def contextMenuEvent(self,event):
+        self.window_ref.clips.blank_menu(self.group,event.globalPos())
+
+    def mousePressEvent(self,event):
+        if event.button()==Qt.LeftButton:
+            self.setFocus()
+            self.window_ref.clips.choose(self.group,None)
+        super().mousePressEvent(event)
 
     def target(self,event):
         point = event.position().toPoint()
@@ -179,18 +241,62 @@ class Pane(QWidget):
         bind(self.plus,'toolTip','添加卡片')
         self.plus.clicked.connect(lambda:window.add_card(group))
         row.addWidget(self.title,1)
+        if group=='text_blocks':
+            from PySide6.QtWidgets import QToolButton
+            from app.views.local_tools import edit_grid
+            self.add_table=QToolButton()
+            bind(self.add_table,'text','表格')
+            bind(self.add_table,'toolTip','添加表格… (Ctrl+Shift+T)')
+            self.add_table.setFixedHeight(34)
+            self.add_table.clicked.connect(lambda:window.safe(lambda:edit_grid(window)))
+            from app.views.transfer import add_picture
+            self.add_image=QToolButton()
+            bind(self.add_image,'text','图片')
+            bind(self.add_image,'toolTip','添加图片… (Ctrl+Shift+P)')
+            self.add_image.setFixedHeight(34)
+            self.add_image.clicked.connect(lambda:window.safe(lambda:add_picture(window)))
+            row.addWidget(self.add_image)
+            row.addWidget(self.add_table)
         row.addWidget(self.plus)
         layout.addWidget(heading)
-        if group == 'orders':
-            self.tree = DropTree(window)
-            layout.addWidget(self.tree)
+        self.create_view()
+        self.apply_theme()
+
+    def create_view(self):
+        self.cards = {}
+        self.nodes = {}
+        if self.group == 'orders':
+            self.tree = DropTree(self.window_ref)
+            self.layout().addWidget(self.tree)
         else:
             self.scroll = QScrollArea()
             self.scroll.setWidgetResizable(True)
             self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-            layout.addWidget(self.scroll)
-        self.cards = {}
-        self.apply_theme()
+            self.layout().addWidget(self.scroll)
+
+    def park_view(self):
+        # Leave the widget parented to this pane. Reparenting a deep tree would
+        # repolish every child and discard much of the benefit of keeping it.
+        view = self.tree if self.group == 'orders' else self.scroll
+        view.hide()
+        return view, self.cards, self.nodes
+
+    def restore_view(self, state):
+        view, self.cards, self.nodes = state
+        if self.group == 'orders':
+            self.tree = view
+        else:
+            self.scroll = view
+        view.show()
+
+    def update_actions(self):
+        controller = self.window_ref.controller
+        enabled = controller.active and self.window_ref.network.structuring()
+        if self.group == 'text_blocks':
+            enabled = enabled and controller.selected is not None
+            self.add_table.setEnabled(enabled)
+            self.add_image.setEnabled(enabled and not self.window_ref.network.bound())
+        self.plus.setEnabled(enabled)
 
     def apply_theme(self):
         background,accent = panel_colors(self.window_ref.config,self.group)
@@ -200,11 +306,30 @@ class Pane(QWidget):
         self.title.setStyleSheet(f"color:{accent}; font-size:17pt; font-weight:600; border:0;")
         self.plus.setStyleSheet(f"QToolButton {{color:{accent}; background:{mix(background,accent,.08)}; border:1px solid {border}; font-size:22pt; padding:0; border-radius:7px;}} QToolButton:hover {{background:{mix(background,accent,.16)}; border:1px solid {accent};}}")
 
+        if self.group=='text_blocks':
+            self.add_table.setStyleSheet(self.plus.styleSheet().replace('22pt','11pt').replace('padding:0;', 'padding:0 8px;'))
+
+            self.add_image.setStyleSheet(self.add_table.styleSheet())
+
+    def ensure_order(self,ident):
+        if ident in self.cards:return self.cards[ident]
+        node=self.nodes.get(ident)
+        if node is None:return
+        item=self.window_ref.controller.item('orders',ident)
+        if item is None:return
+        card=Card(self.window_ref,'orders',item,has_children=node.childCount()>0)
+        self.cards[ident]=card
+        self.tree.setItemWidget(node,0,card)
+        return card
+
     def rebuild(self):
         window = self.window_ref
         config = window.config
         self.cards = {}
+        self.update_actions()
         if self.group == 'orders':
+            self.tree.lazy_rows=False
+            self.tree.fill_timer.stop()
             self.tree.clear()
             nodes = {}
             self.nodes = nodes
@@ -222,10 +347,13 @@ class Pane(QWidget):
                     self.tree.addTopLevelItem(node)
             for item in window.controller.data['orders']:
                 node = nodes[item['id']]
-                card = Card(window,self.group,item)
-                self.cards[item['id']] = card
-                self.tree.setItemWidget(node,0,card)
                 node.setExpanded(item['expanded'])
+            self.tree.lazy_rows=len(nodes)>80
+            if self.tree.lazy_rows:
+                self.tree.fill_visible()
+                self.tree.schedule_fill()
+            else:
+                for ident in nodes:self.ensure_order(ident)
         else:
             position = self.scroll.verticalScrollBar().value()
             old = self.scroll.takeWidget()
@@ -241,9 +369,7 @@ class Pane(QWidget):
             items = window.controller.data[self.group]
             if self.group == 'text_blocks':
                 items = [x for x in items if x['order_id'] == window.controller.selected]
-                self.plus.setEnabled(window.controller.selected is not None and window.controller.active)
-            else:
-                self.plus.setEnabled(window.controller.active)
+                self.displayed_order = window.controller.selected
             if not items:
                 hint = QLabel(tr('请先选择条例') if self.group == 'text_blocks' and not window.controller.selected else tr('点击右上角 ＋ 添加卡片'))
                 bind(hint,'text',hint.text())
@@ -258,7 +384,11 @@ class Pane(QWidget):
                 layout.addWidget(card)
             layout.addStretch(1)
             self.scroll.setWidget(container)
-            QTimer.singleShot(0,lambda:self.scroll.verticalScrollBar().setValue(position))
+            scroll = self.scroll
+            def restore_position():
+                if self.scroll is scroll and scroll.widget() is container:
+                    scroll.verticalScrollBar().setValue(position)
+            QTimer.singleShot(0,scroll,restore_position)
 
     def replace_card(self,ident):
         old = self.cards.get(ident)

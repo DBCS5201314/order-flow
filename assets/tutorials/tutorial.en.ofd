@@ -82,11 +82,46 @@ id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
 name = "07 Save and Recover"
 expanded = true
 
+[[orders]]
+id = "0193ac98-df43-5d82-86ae-fa57a9a06d33"
+name = "03.1 Tables and images"
+expanded = true
+parent_id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
+color = "#80E3E6"
+
+[[orders]]
+id = "94a456d4-0de3-50ba-bf2c-0c9e4d641132"
+name = "07.1 History and encryption"
+expanded = true
+parent_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+color = "#C5B4FF"
+
+[[orders]]
+id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "07.2 Import and export"
+expanded = true
+parent_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+color = "#8DCBFF"
+
+[[orders]]
+id = "b396ecff-4002-5b63-813a-7d88f2c15302"
+name = "07.3 LAN collaboration"
+expanded = true
+parent_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+color = "#80E3E6"
+
+[[orders]]
+id = "93a8cfc8-3ef3-51cb-8294-06d72a01c394"
+name = "07.4 Files and recovery"
+expanded = true
+parent_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
+color = "#FFC69B"
+
 [[text_blocks]]
 id = "4254b212-5016-5e92-af8b-1543cf40068c"
 order_id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
 name = "Start with Three Panels"
-content = "Welcome! This tutorial is a real Order Flow document. You can edit, drag and save a practice copy.\n\nLeft: Orders organize the hierarchy.\nCenter: Text belongs directly to the selected order.\nRight: Notes belong to the whole document and stay visible when you switch orders.\n\nFollow sections 01–07. The bundled original is protected; Ctrl+S asks where to save your practice copy."
+content = "Welcome! This tutorial is a real Order Flow document. You can edit, drag and save a practice copy.\n\nLeft: Orders organize the hierarchy.\nCenter: Text belongs directly to the selected order.\nRight: Notes belong to the whole document and stay visible when you switch orders.\n\nTry the next card, or use the child orders as a topic index. The bundled original is protected; Ctrl+S asks where to save your practice copy."
 expanded = true
 color = "#8DCBFF"
 
@@ -104,6 +139,14 @@ name = "Expand This Tip"
 content = "You have expanded a card! Collapsing hides content without deleting it.\nDrag the ⋯ grip at the lower right up or down to resize an editor. Double-click ⋯ to restore automatic height.\nOpen a fresh tutorial later with File → Open Tutorial or F1."
 expanded = false
 color = "#C5B4FF"
+
+[[text_blocks]]
+id = "83883ef9-a747-5fbe-9db9-b30d7d7cc957"
+order_id = "7be1bfde-5233-5277-b5e4-bb6e20797d02"
+name = "Find a feature"
+content = "Select a heading on the left. Click its parent’s arrow to reveal hidden items.\n02  Copy, cut and templates across tabs\n03.1  Images, tables and Ctrl+D\n07.1  Versions, passwords and older files\n07.2  AI writing, Markdown and TOML examples\n07.3  Invitations, permissions and disconnects\n07.4  File locations, recovery and conflicts\n\nMissing the left panel? Choose Settings → Reset Layout."
+expanded = true
+color = "#80E3E6"
 
 [[text_blocks]]
 id = "b83f3c66-0049-5efb-8042-805c28b47aa0"
@@ -134,10 +177,31 @@ content = "Only B’s text appears here. Text from A, the grandchild and the par
 expanded = true
 
 [[text_blocks]]
+id = "5475d2e9-5330-5b81-a725-8909870fc616"
+order_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+name = "Practice 1 · Copy across tabs"
+content = "1. Click the Child A title and press Ctrl+C. Its children are included even when collapsed.\n2. Press Ctrl+N, then Ctrl+V. Expand the copy and check its children and text.\n3. Click the copied title and press Ctrl+V to paste a sibling. Select it and use Ctrl+Shift+V to paste a child.\n\nIn text or a grid, shortcuts work on text or cells. Click the title first to copy the card."
+expanded = true
+
+[[text_blocks]]
+id = "b441646f-67eb-5452-b7d1-1fd6ebdf43e6"
+order_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+name = "Practice 2 · Select and move"
+content = "Ctrl-click titles to toggle, Shift-click for a range, or use Ctrl+A for visible cards. A selected child is copied once with its parent.\n\nPress Ctrl+X and try Esc to cancel. Cut again, choose a destination and press Ctrl+V to move. To undo with Ctrl+Z, keep both tabs open and undo later edits first.\n\nSave the destination before the source. Discarding the destination will not restore the source. Use copy across shared tabs. Only hosts and admins can paste into a room."
+expanded = true
+
+[[text_blocks]]
+id = "cc8b68ed-245f-553e-9a76-c2c96cb5ab21"
+order_id = "7f554cc6-ba84-5c3b-9f1a-144ad6e5de74"
+name = "Copy as · Outline, templates and AI"
+content = "Click an order title and open Settings → Card actions → Copy as, or right-click it.\n• Order hierarchy only keeps the outline.\n• Project template keeps titles and table headers without body text or pictures. Try pasting into a new tab.\n• Use Markdown for AI tools, or choose TOML, plain text or names only.\n\nCtrl+D creates a numbered sibling. Encrypted projects use in-app copy by default. Review sensitive content before copying as plain text."
+expanded = true
+
+[[text_blocks]]
 id = "cf30e55a-0ebe-5d6a-a8a2-07fc2a6096e1"
 order_id = "306f3fda-9c56-52e7-9d60-fe49a646f46a"
 name = "Add, Insert and Delete"
-content = "• Center-panel ＋ appends a text card to the selected order.\n• Left-click a card’s ＋ to insert after that card.\n• Right-click its ＋ to delete; it never adds at the same time.\n• Non-empty text requires confirmation. Ctrl+Z restores a deletion.\n• Double-click or F2 renames; hover over an elided title to read it.\n\nPractice: add a card, rename it, write a sentence, delete it, and undo."
+content = "• Center-panel ＋ appends a text card to the selected order.\n• Left-click a card’s ＋ to insert after that card.\n• Right-click its ＋ to request deletion. No is the default.\n• Even empty cards require confirmation here. Ctrl+Z restores a deletion.\n• Double-click or F2 renames; hover over an elided title to read it.\n\nPractice: add a card, rename it, write a sentence, delete it, and undo."
 expanded = true
 
 [[text_blocks]]
@@ -194,7 +258,7 @@ expanded = true
 id = "ba772dff-2128-5718-ad00-923a80fa2743"
 order_id = "07868360-addf-5568-af4d-8a4ff1298d77"
 name = "Choose Your Colors"
-content = "Theme: Settings → Preferences → Appearance → Theme.\nTry Ocean Blue, Minimal Light, Midnight, Clear Sky, Mint Garden or Warm Sunshine.\n\nPanels: customize each panel background and accent. The color dialog supports HEX.\nCards: right-click → Card Color. Use a bright preset, a custom color, or Reset Card Color.\n\nThe same page controls fonts and card spacing. Drag the panel dividers to resize columns.\nIndividually colored cards keep their color; Reset Card Color makes them follow the theme.\nGlobal appearance stays in local settings; card colors stay in the document. Cancel restores a preview."
+content = "Theme: Settings → Preferences → Appearance → Theme.\nTry Ocean Blue, Minimal Light, Midnight, Clear Sky, Mint Garden or Warm Sunshine.\n\nPanels: customize each panel background and accent. The color dialog supports HEX.\nCards: right-click → Card Color. Use a bright preset, a custom color, or Reset Card Color.\n\nThe same page controls fonts and card spacing. Drag the panel dividers to resize columns.\nIndividually colored cards keep their color; Reset Card Color makes them follow the theme.\nGlobal appearance stays in local settings; card colors stay in the document. Apply saves and keeps Preferences open. OK saves and closes. Cancel discards only changes since the last Apply."
 expanded = true
 color = "#FFC69B"
 
@@ -208,15 +272,15 @@ expanded = true
 [[text_blocks]]
 id = "ab8c3cf6-3f92-5643-b8f5-0bf37ec3d297"
 order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
-name = "Save Your Practice Copy"
-content = "Press Ctrl+S: the bundled tutorial asks for Save As. Choose your own location, such as Documents\\Tutorial Practice.ofd. The original stays protected.\n\nFor a regular document, Ctrl+S saves and Ctrl+Shift+S saves a new copy.\nA * beside the filename means unsaved changes.\nBefore Close or Exit, choose Save, Discard or Cancel. A failed save stops the close operation. New and Open keep existing tabs.\n\nFor AI reading, choose File → Export Markdown (Ctrl+Shift+E). It includes hierarchy, titles, text and notes, even when collapsed, and omits internal IDs, colors and times. Export does not replace saving the OFD project with Ctrl+S.\n\n1.1 configuration export: File → Export TOML Configuration…. Order paths become tables, text card titles become keys, and bodies are recognized as TOML values such as integers, booleans or arrays. Ordinary text stays a string. Use double quotes, such as \"8080\", to force a string. Notes use [notes]; conflicting names stop the export with a message. Export does not change the layout or project save state."
+name = "Save a practice project"
+content = "1. Press Ctrl+S and save Practice.ofd in Documents/Order Flow.\n2. Edit a card. An asterisk appears beside the filename. Press Ctrl+S again and check that it disappears.\n3. Close this tab with Ctrl+W. Use Ctrl+O to reopen Practice.ofd and check the edit.\n\nCtrl+Shift+S saves a separate copy. Before sharing, check the history advice in 07.1. Exporting Markdown or TOML does not save the project."
 expanded = true
 
 [[text_blocks]]
 id = "144aa0c2-c874-58c1-b129-d856fb6bb9c3"
 order_id = "1a0fcd30-a968-55ef-8da9-c696f2c44c4d"
-name = "Undo, Backup and Recovery"
-content = "Ctrl+Z undoes; Ctrl+Y or Ctrl+Shift+Z redoes. Text and structural changes share one history.\n\nSettings → Preferences → Save controls auto-save, backup and crash recovery.\nAn unsaved tutorial copy is never auto-saved over the original; unsaved edits can enter a separate recovery record.\nRecovery is not a formal save. Use Ctrl+S for important work.\nAutosave is paused locally for shared projects; the host confirms disk saves with Ctrl+S. Private tabs keep their autosave settings.\nHold F8 to view room status beneath the title; release to dismiss.\nOnly the selected tab accumulates editing time. Switching tabs, minimizing or using another app pauses that document. Time is recorded when saving.\nRecent Files reopens a practice copy; Ctrl+W or the tab’s × closes the current document. New and Open keep existing tabs.\nExternal changes produce a conflict prompt rather than a silent overwrite."
+name = "Close a tab or quit the app?"
+content = "Ctrl+N creates a project. Ctrl+O opens one. Your other tabs stay open. Only the active foreground tab counts writing time.\n\nThe tab × or Ctrl+W closes a project. On first closing the window, choose whether to use the system tray or quit. Rooms stay connected in the tray. Choose File → Exit to quit. Closing a project or quitting prompts you about unsaved changes.\n\nSettings → Preferences → Save controls the tray and reopening tabs at startup. Use Ctrl+O and your password to reopen an encrypted file."
 expanded = true
 
 [[text_blocks]]
@@ -226,6 +290,145 @@ name = "Start Your Own Document"
 content = "Checklist:\n□ Create and rename an order\n□ Add two text cards to one order\n□ Expand, reorder and change hierarchy\n□ Add an independent note and a card color\n□ Save the practice copy and reopen it\n\nChoose File → New (Ctrl+N) to begin your own blank document. F1 always opens a fresh tutorial."
 expanded = true
 color = "#C5B4FF"
+
+[[text_blocks]]
+id = "58052ec1-5eeb-5142-b5ce-c0c516bb49ec"
+order_id = "0193ac98-df43-5d82-86ae-fa57a9a06d33"
+name = "Try adding an image"
+content = "Click Image in the Text panel (Ctrl+Shift+P). Pick a PNG, JPEG or WebP up to 6 MiB and 24 megapixels. Click the image to open it. Zoom with the wheel or + / -, then drag to pan. Press 1 for 100%, 0 to fit, or double-click to switch. F11 toggles full screen. Esc leaves full screen, then closes the preview.\n\nUse Replace image to change the picture. The original is embedded in your .ofd.\n\nSelect this order and press Ctrl+D to duplicate its branch, including colors, images and tables. The copy is independent. Ctrl+Z undoes the duplication."
+expanded = true
+
+[[text_blocks]]
+id = "10a6a29c-3cc4-55da-9bbc-5df736c5f65e"
+order_id = "0193ac98-df43-5d82-86ae-fa57a9a06d33"
+name = "Paste from Excel"
+content = "Click Table in the Text panel (Ctrl+Shift+T) to add a table. Double-click a cell below or press F2. Enter confirms, Esc cancels and Alt+Enter adds a line break. Drag to select a range, copy with Ctrl+C and press Ctrl+V at a starting cell. Right-click to insert rows or columns or copy as Markdown.\n\nChoose Expand to edit for the header and batch changes. Row one contains headers. After confirmation Ctrl+Z undoes the batch. See 07.3 for shared tables. Add or replace images offline."
+expanded = true
+
+[[text_blocks]]
+id = "76928cb1-b05c-540b-abac-9c72bff06c60"
+order_id = "0193ac98-df43-5d82-86ae-fa57a9a06d33"
+name = "Schedule"
+content = "| Day | Location |\n| --- | --- |\n| Monday | Pier |"
+expanded = true
+color = "#9CE7BA"
+of_table = true
+
+[[text_blocks]]
+id = "398bc8ad-8104-5597-bb70-aafc7fd59f10"
+order_id = "94a456d4-0de3-50ba-bf2c-0c9e4d641132"
+name = "Create two versions and restore one"
+content = "Save your own .ofd with Ctrl+S. Open Versions beside Connect. Name a version and create it. Edit a card and create another. Select the first, compare it with the second version or current draft and restore a copy.\n\nSnapshots immediately store even unsaved edits. Ctrl+S still saves the current draft. History travels with the file, with a choice on Save As. File → Export without history keeps password protection. Deleting history does not erase existing backups or copies. Rooms sync only the current project."
+expanded = true
+
+[[text_blocks]]
+id = "a6fa9d46-6b50-5600-8ca8-991b4990d320"
+order_id = "94a456d4-0de3-50ba-bf2c-0c9e4d641132"
+name = "Opening older projects"
+content = "Open legacy .ofd files directly. The first upgrade keeps an unencrypted .v1.ofd alongside the project, adding a number if needed. Encrypting a legacy project requires a new file and leaves the original unencrypted. Older apps cannot read the new container. Import local snapshots on the original machine."
+expanded = true
+
+[[text_blocks]]
+id = "3e60ce4a-3470-59dc-8ff0-85b7fdf2ba20"
+order_id = "94a456d4-0de3-50ba-bf2c-0c9e4d641132"
+name = "Password protection"
+content = "File → File encryption and password. Confirm a password of at least eight characters. Close the tab with Ctrl+W and reopen the file with Ctrl+O to verify. To change or remove the password, verify the old one and enter a new one or leave it blank.\n\nThere is no password reset. Encryption covers the file, images, versions and new recovery drafts. Existing plaintext copies, backups and exports stay readable. The tray does not lock the app."
+expanded = true
+color = "#FFE189"
+
+[[text_blocks]]
+id = "651faacb-462e-5c80-a530-81b377723623"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Markdown for AI or colleagues"
+content = "Use File → Import and export → Markdown → Copy AI prompt. Paste it into the chat, add your task (e.g. “Summarize decisions, put owners in a task table and open questions in notes”) and append sanitized material. Save the response as UTF-8 .md. The prompt follows the interface language. You can request a different output language. Write # Project, ## Order and **Card** on separate lines. Append <!-- blue --> for color. File → Import and export opens a new project from Markdown. Choose image and color options.\n\nCtrl+Shift+I opens import. Ctrl+Shift+E opens export. Structure and colors are on by default. Disable structured Markdown for reading without color tags. Collapsed content is included. Check your notes for private information before including them."
+expanded = true
+
+[[text_blocks]]
+id = "d7c0820a-6964-507d-a82f-5828c63b3a24"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Configuration and images"
+content = "TOML sections become orders, keys become cards and uniform arrays of tables become grids. Use unique, nonempty column names.\n\nEither format can skip images or embed originals as Base64. Base64 adds size and may retain location metadata. Exports are plaintext without version history. Only embedded images are imported."
+expanded = true
+color = "#FFC69B"
+
+[[text_blocks]]
+id = "6b569e2f-76e5-5063-9fa4-5c96d798349a"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Try four lines of Markdown"
+content = "Copy only the next card’s body to a UTF-8 file named Practice.md. Choose File → Import and export, import Markdown and keep colors. Look for one blue order and one text card in a new tab.\n\nUse one project title and up to five order levels from ## through ###### without skipping levels. Prefix a standalone **bold line** with a backslash to keep it in the body."
+expanded = false
+
+[[text_blocks]]
+id = "1ec2df88-3a77-5870-86f1-ec4b6e615ba8"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Copy · Practice.md"
+content = "# Fog Harbor\n## Pier <!-- blue -->\n**Opening**\nAt two in the morning, the bell rang three times."
+expanded = true
+
+[[text_blocks]]
+id = "746cf240-213c-5adb-8027-aaa3547299b2"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Try a number and a string"
+content = "Save the next card’s body as Practice.toml and import it as TOML. Under server, compare port and code. The integer 8080 is unquoted. Quotes preserve the leading zeros in \"001\". Change the port, export to a new file and check the result.\n\nUse distinct keys and table names in each section. Configuration exports omit comments, colors and versions. Import .toml files here and use Ctrl+O for .ofd projects."
+expanded = false
+
+[[text_blocks]]
+id = "f809ecc1-6343-59de-945d-446d44d8af25"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Copy · Practice.toml"
+content = "[server]\nport = 8080\ncode = \"001\""
+expanded = true
+
+[[text_blocks]]
+id = "2ecc01c5-2d1a-5088-a5d8-c26e22ce0651"
+order_id = "6cef5a8d-7e6e-58cf-9a05-1740c9a259e4"
+name = "Close and quit"
+content = "When a tray is available, choose what × does on first close. If you choose the tray, check the hidden icons on the Windows taskbar. Click the icon to restore or right-click to quit. Change this in Settings → Preferences → Save."
+expanded = true
+
+[[text_blocks]]
+id = "95fe4c28-77bb-59db-8ddc-e20b969a4a83"
+order_id = "b396ecff-4002-5b63-813a-7d88f2c15302"
+name = "Try a read-only room"
+content = "Save a practice file and select its tab. Open Connect → Create Room. Choose read-only sharing, a nickname and a room password. Only that project is shared. Other tabs and history stay private. Use non-sensitive sample content.\n\nCopy the full invitation link from the members page. Verify the certificate fingerprint through a trusted channel and send the password separately. On the second computer, open Connect → Join Room and enter the link, nickname and password. See Connection guide if joining fails."
+expanded = true
+
+[[text_blocks]]
+id = "c12744bf-94c4-5133-8540-fdbfb942e227"
+order_id = "b396ecff-4002-5b63-813a-7d88f2c15302"
+name = "Who can edit?"
+content = "The host selects a member, chooses a role and clicks Apply access. Check Current access.\n• Viewers can read.\n• Editors can change titles and text in collaboration mode.\n• Administrators can also add, remove and rearrange orders and change colors. They can still edit in read-only rooms.\n\nTry editing separate cards. One person edits a given card at a time. A lock covers the entire table. Others can view, copy or edit a different table. Confirm a cell to sync. In the expanded editor, OK submits the batch and Cancel discards it. Only the host and admins can create or delete table cards. Hold F8 for status. Double-click a member to jump to their position. Room chat lasts for this session."
+expanded = true
+
+[[text_blocks]]
+id = "2f4b7e77-2f8f-57f9-90f3-600e243a4628"
+order_id = "b396ecff-4002-5b63-813a-7d88f2c15302"
+name = "Save after syncing"
+content = "Synced means the host received your changes. Autosave pauses on the shared tab. The host reviews the draft and presses Ctrl+S to write it to disk. Private tabs keep their own settings.\n\nAfter disconnecting, keep your draft. Save a copy if available before rejoining manually and checking unsynced edits. Members normally need host permission to export. Large images can exceed the 2 MiB room limit. Test with a small file first."
+expanded = true
+color = "#FFE189"
+
+[[text_blocks]]
+id = "648bbc85-ca68-5b7e-b78c-3f07ba7061fa"
+order_id = "93a8cfc8-3ef3-51cb-8294-06d72a01c394"
+name = "Where is my project?"
+content = "The default folder is Documents/Order Flow. Open and export start beside an existing project outside the application folder. Hover over the file details at the top right to check the path. Save personal projects outside the app folder before upgrading.\n\nIf a side panel disappears, choose Settings → Reset Layout."
+expanded = true
+
+[[text_blocks]]
+id = "efb1b163-018a-5372-8692-175a5dbc466f"
+order_id = "93a8cfc8-3ef3-51cb-8294-06d72a01c394"
+name = "Undo, backups or versions?"
+content = "Use Ctrl+Z to undo and Ctrl+Y to redo. Create a version before major changes. Autosave starts off and requires a file path. Backups preserve a previous save. Crash recovery periodically records unsaved edits and may miss the latest changes.\n\nSettings → Preferences → Save controls intervals and backup location. Settings → Open Backup / Recovery Folder opens local data. Check your chosen folder for custom backups."
+expanded = true
+
+[[text_blocks]]
+id = "e00b552c-648b-5351-99b0-63940a6ee178"
+order_id = "93a8cfc8-3ef3-51cb-8294-06d72a01c394"
+name = "Keep both copies"
+content = "When another app changes the file, choose Save As with a new name to keep your edits, then inspect the original. Reload discards the current edits. Overwrite may replace newer content on disk.\n\nIf a recovery prompt appears, inspect the details, restore the draft and save a copy. Encrypted drafts need the password. To inspect a backup, copy the .ofbak file and rename only the copy to .ofd before opening it."
+expanded = true
+color = "#FFE189"
 
 [[notes]]
 id = "9314eb16-02b2-568e-a556-2d75f945b9af"
@@ -244,6 +447,6 @@ color = "#9CE7BA"
 [[notes]]
 id = "648bf041-05f7-59b0-8b8d-3a9e47d7b80d"
 name = "Quick Tips"
-content = "Drag the handle; double-click a title to rename.\nLeft-click ＋ adds; right-click deletes.\nCtrl+S saves; Ctrl+Z undoes.\nF1 opens the tutorial."
+content = "Drag the handle; double-click a title to rename.\nLeft-click a card’s ＋ to add, right-click to confirm deletion.\nCtrl+S saves; Ctrl+Z undoes.\nClick a title, Ctrl+C to copy, Ctrl+V for siblings, Ctrl+Shift+V for children.\nF1 opens the tutorial."
 expanded = false
 color = "#8DCBFF"

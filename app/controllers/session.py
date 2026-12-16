@@ -18,6 +18,8 @@ class DocumentSession:
     document_label: str | None = None
     editor_states: dict = field(default_factory=dict)
     selected_card: tuple = ('orders',None)
+    marked: set = field(default_factory=set)
+    anchor: str | None = None
     last_autosave: float = field(default_factory=monotonic)
     last_recovery: float = field(default_factory=monotonic)
     recovery_error: bool = False

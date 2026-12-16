@@ -7,12 +7,13 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = {'app','assets','design','examples','scripts','tests','LICENSES','.github'}
-ROOT_FILES = {'LICENSE','main.py','pyproject.toml','OrderFlow.spec','.gitignore',
+ROOT_FILES = {'.gitattributes','LICENSE','main.py','pyproject.toml','OrderFlow.spec','.gitignore',
               'requirements.txt','requirements-dev.txt','requirements-lock.txt'}
 EVIDENCE = {'README.md','VALIDATION.json','test-results.xml'}
 EXCLUDE = {'__pycache__','.pytest_cache','.venv','.git','build','dist','.mypy_cache','.ruff_cache'}
 REQUIRED = {'LICENSE','main.py','OrderFlow.spec','requirements-lock.txt','scripts/build_windows.cmd',
             'scripts/build_windows.py','scripts/make_icon.py','design/icons/order-flow-master.png',
+            'assets/order-flow/SKILL.md','assets/order-flow-en/SKILL.md',
             'assets/icons/order-flow.ico','assets/tutorials/tutorial.en.ofd',
             'assets/tutorials/tutorial.zh_CN.ofd','assets/translations/en.json',
             'THIRD_PARTY_NOTICES.md','reports/VALIDATION.json','reports/test-results.xml'}

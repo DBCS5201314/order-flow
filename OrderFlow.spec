@@ -25,5 +25,6 @@ if sys.platform=='darwin':
     app = BUNDLE(collection, name='Order Flow.app',
                  icon=str(root/'design/icons/order-flow-master.png'),
                  bundle_identifier='org.orderflow.desktop',
+                 version='3.0.0',
                  info_plist={'NSLocalNetworkUsageDescription':
                              'Order Flow uses your local network when you host or join a room.'})
