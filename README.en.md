@@ -9,7 +9,7 @@ Work offline without an account. Share one project over your local network when 
 
 ![Fog Harbor with The midnight ferry selected, three scene cards in the center, and timeline and research notes on the right.](design/preview/en.png)
 
-## Try 3.0 RC 2
+## Try 3.0 RC 3
 
 Outline chapters on the left, arrange text, images and tables in the center, and keep notes on the right. Use **Versions** to save a snapshot, compare drafts or restore a separate copy. Optional encryption covers the project and its history.
 

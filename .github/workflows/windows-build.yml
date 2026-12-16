@@ -52,7 +52,7 @@ jobs:
             smoke-*.png
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: Order-Flow-3.0.0-rc.2-Windows-x64-python-${{ matrix.python-version }}
+          name: Order-Flow-3.0.0-rc.3-Windows-x64-python-${{ matrix.python-version }}
           if-no-files-found: error
           path: |
             dist/Order Flow.exe

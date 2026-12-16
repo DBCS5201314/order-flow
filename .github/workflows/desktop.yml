@@ -67,7 +67,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: OrderFlow-3.0.0-rc.2-${{ runner.os }}-${{ matrix.arch }}
+          name: OrderFlow-3.0.0-rc.3-${{ runner.os }}-${{ matrix.arch }}
           path: |
             OrderFlow-*.tar.gz
             OrderFlow-*.zip

@@ -354,3 +354,45 @@ def test_large_tree_collapsed_children_populate_on_expand(window,qtbot):
     w.clips.copy('outline')
     assert len(w.clips.part['orders'])==121
     QApplication.clipboard().clear()
+
+
+@pytest.mark.parametrize('count',[36,81,450])
+def test_order_rebuild_keeps_scroll_after_move_and_delete(window,qtbot,count):
+    from app.models.document import uid
+    doc=blank()
+    ids=[uid() for _ in range(count)]
+    doc['orders']=[dict(id=x,name=str(i),expanded=True) for i,x in enumerate(ids)]
+    for item in doc["orders"][1:]:item["parent_id"]=ids[0]
+    c=window.controller
+    c.load(doc)
+    window.render()
+    pane=window.panes['orders']
+    tree=pane.tree
+    # Force Qt to lay out the empty model during clear, before rows return.
+    tree.model().modelReset.connect(tree.doItemsLayout)
+    bar=tree.verticalScrollBar()
+    qtbot.waitUntil(lambda:bar.maximum()>6)
+    pos=bar.maximum()//2
+    bar.setValue(pos)
+    qtbot.waitUntil(lambda:ids[pos+1] in pane.cards)
+    pane.cards[ids[pos+1]].setFocus()
+    settle(qtbot)
+    assert bar.value()==pos
+    c.reorder('orders',ids[pos+1],ids[pos+2],True)
+    qtbot.waitUntil(lambda:not window.pending_render)
+    settle(qtbot)
+    assert bar.value()==pos
+    assert tree.itemAt(1,1).data(0,Qt.UserRole)==ids[pos]
+    assert ids[pos+2] in pane.cards
+    pane.cards[ids[pos]].setFocus()
+    c.delete('orders',ids[pos])
+    qtbot.waitUntil(lambda:ids[pos] not in pane.nodes)
+    settle(qtbot)
+    assert bar.value()==pos
+    assert tree.itemAt(1,1).data(0,Qt.UserRole)==ids[pos+2]
+    bar.setValue(bar.maximum())
+    c.delete('orders',ids[-1])
+    qtbot.waitUntil(lambda:ids[-1] not in pane.nodes)
+    settle(qtbot)
+    assert bar.value()==bar.maximum()>0
+    assert ids[-2] in pane.cards

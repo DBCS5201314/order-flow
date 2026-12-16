@@ -13,7 +13,7 @@ def main():
     app.setStyle("Fusion")
     app.setApplicationName('Order Flow 3 Preview')
     app.setOrganizationName('OrderFlow')
-    app.setApplicationVersion('3.0.0rc2')
+    app.setApplicationVersion('3.0.0rc3')
     root = Path(getattr(sys,'_MEIPASS',Path(__file__).parent))
     app.setWindowIcon(QIcon(str(root/'assets/icons/order-flow.ico')))
     if '--network-smoke-test' in sys.argv:

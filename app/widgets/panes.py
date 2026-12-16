@@ -328,6 +328,8 @@ class Pane(QWidget):
         self.cards = {}
         self.update_actions()
         if self.group == 'orders':
+            bar = self.tree.verticalScrollBar()
+            position = bar.value()
             self.tree.lazy_rows=False
             self.tree.fill_timer.stop()
             self.tree.clear()
@@ -348,6 +350,12 @@ class Pane(QWidget):
             for item in window.controller.data['orders']:
                 node = nodes[item['id']]
                 node.setExpanded(item['expanded'])
+            # clear() can synchronously lay out an empty model, resetting the
+            # scrollbar. Restore after expansion, before creating visible cards.
+            # Qt clamps to the new end if a deletion shortened the tree.
+            if position:
+                self.tree.doItemsLayout()
+                bar.setValue(position)
             self.tree.lazy_rows=len(nodes)>80
             if self.tree.lazy_rows:
                 self.tree.fill_visible()
